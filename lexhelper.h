@@ -56,7 +56,7 @@ size_t length(TokenArray tA);
 Token getFront(TokenArray tokens);
 Token getBack(TokenArray tokens);
 Token nextToken(Token token);
-TokenType tokenKind(Token token);
+TokenType getKind(Token token);
 TokenArray tokenize(char *file_content);
 
 /*** Manipulation procedures ***/

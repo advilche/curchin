@@ -14,14 +14,15 @@ void freeParser(Parser p);
 /*** Access functions ***/
 size_t getIndex(Parser p);
 Token getCurrent(Parser p);
-
-/*** Manipulation procedures ***/
 Token peek(Parser p);
 Token advance(Parser p);
 Token expect(Parser p, TokenType type);
 
-/*** Other Functions ***/
+/*** Parsing functions ***/
 
+bool parse_program(Parser p);
+void parse_statement(Parser p);
+void parse_expression(Parser p);
 
 /**
 
@@ -30,3 +31,9 @@ statement   = "return" expression ";"
 expression  = integer
 
 **/
+
+/*** Manipulation procedures ***/
+
+
+/*** Other Functions ***/
+

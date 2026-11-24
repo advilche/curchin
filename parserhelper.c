@@ -25,7 +25,49 @@ Parser newParser(TokenArray tokens) {
 
 /*** Access functions ***/
 size_t getIndex(Parser p) { return p->index; }
-Token getCurrent(Parser p) { return p->current; }
+Token getCurrent(Parser p) { 
+    if (p == NULL)
+        exit(EXIT_FAILURE);
+
+    return p->current; 
+}
+
+/*** Parsing functions ***/
+bool parse_program(Parser p){
+
+    if (getKind(getCurrent(p)) == TOKEN_INT) {
+        advance(p);
+    }
+    
+    if (getKind(getCurrent(p)) == TOKEN_IDENTIFIER) {
+        advance(p);
+    }
+
+    if (getKind(getCurrent(p)) == TOKEN_LEFT_PAREN) {
+        advance(p);
+    }
+
+    if (getKind(getCurrent(p)) == TOKEN_VOID) {
+        advance(p);
+    }
+
+    if (getKind(getCurrent(p)) == TOKEN_RIGHT_PAREN) {
+        advance(p);
+        printf("hella rn\n");
+    }
+
+    if (getKind(getCurrent(p)) == TOKEN_LEFT_CURLY) {
+        advance(p);
+        printf("hella rn\n");
+    }
+
+    if (getKind(getCurrent(p)) == TOKEN_LEFT_CURLY) {
+        advance(p);
+        printf("hella rn\n");
+    }
+    // just realized i should be building from expression up to program
+    return true;
+}
 
 /*** Manipulation procedures ***/
 Token peek(Parser p) {
@@ -57,7 +99,7 @@ Token expect(Parser p, TokenType type) {
   }
 
   Token nextToken = peek(p);
-  if (tokenKind(nextToken) != type) {
+  if (getKind(nextToken) != type) {
     exit(EXIT_FAILURE);
   }
 

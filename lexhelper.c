@@ -87,7 +87,7 @@ Token nextToken(Token token) {
   return token->next;
 }
 
-TokenType tokenKind(Token token) {
+TokenType getKind(Token token) {
   if (token == NULL)
     exit(EXIT_FAILURE);
   return token->type;
