@@ -1,3 +1,4 @@
 int main(void) {
-    return 21;
+    return 0;
 }
+

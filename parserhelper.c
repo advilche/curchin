@@ -33,40 +33,27 @@ Token getCurrent(Parser p) {
 }
 
 /*** Parsing functions ***/
+
 bool parse_program(Parser p){
+  if (getKind(getCurrent(p)) == TOKEN_INT) advance(p);
+  if (getKind(getCurrent(p)) == TOKEN_IDENTIFIER) advance(p);
+  if (getKind(getCurrent(p)) == TOKEN_LEFT_PAREN) advance(p);
+  if (getKind(getCurrent(p)) == TOKEN_VOID) advance(p);
+  if (getKind(getCurrent(p)) == TOKEN_RIGHT_PAREN) advance(p);
+  if (getKind(getCurrent(p)) == TOKEN_LEFT_CURLY) advance(p);
+  parse_statement(p); advance(p);
+  if (getKind(getCurrent(p)) == TOKEN_RIGHT_CURLY) advance(p);
+  return true;
+}
 
-    if (getKind(getCurrent(p)) == TOKEN_INT) {
-        advance(p);
-    }
-    
-    if (getKind(getCurrent(p)) == TOKEN_IDENTIFIER) {
-        advance(p);
-    }
+bool parse_statement(Parser p){
+  if (getKind(getCurrent(p)) == TOKEN_RETURN) advance(p); 
+  if (parse_expression(p) == true) advance(p);
+  return getKind(getCurrent(p)) == TOKEN_SEMI_COLON;
+}
 
-    if (getKind(getCurrent(p)) == TOKEN_LEFT_PAREN) {
-        advance(p);
-    }
-
-    if (getKind(getCurrent(p)) == TOKEN_VOID) {
-        advance(p);
-    }
-
-    if (getKind(getCurrent(p)) == TOKEN_RIGHT_PAREN) {
-        advance(p);
-        printf("hella rn\n");
-    }
-
-    if (getKind(getCurrent(p)) == TOKEN_LEFT_CURLY) {
-        advance(p);
-        printf("hella rn\n");
-    }
-
-    if (getKind(getCurrent(p)) == TOKEN_LEFT_CURLY) {
-        advance(p);
-        printf("hella rn\n");
-    }
-    // just realized i should be building from expression up to program
-    return true;
+bool parse_expression(Parser p){
+  return getKind(getCurrent(p)) == TOKEN_INTEGER;
 }
 
 /*** Manipulation procedures ***/

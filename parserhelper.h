@@ -21,8 +21,8 @@ Token expect(Parser p, TokenType type);
 /*** Parsing functions ***/
 
 bool parse_program(Parser p);
-void parse_statement(Parser p);
-void parse_expression(Parser p);
+bool parse_statement(Parser p);
+bool parse_expression(Parser p);
 
 /**
 

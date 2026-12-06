@@ -21,21 +21,13 @@ int main(int argc, const char *argv[]) {
   // printTokenArray(stdout, tokens2);
 
   Parser p = newParser(tokens);
+  Parser copy = newParser(tokens2);
 
-  parse_program(p);
+  if (parse_program(p) == true) {
+    printf("program is true\n");
+  }
 
-  // printf("get current at init: %zu \n", getIndex(p));
-  // getCurrent(p);
-  // printToken(getCurrent(p));
-  // printf("index at init is: %zu \n", getIndex(p));
-  // peek(p);
-  // printToken(peek(p));
-  // printf("index after peek is: %zu \n", getIndex(p));
-  // advance(p);
-  // printf("index after advance is: %zu \n", getIndex(p));
-  // advance(p);
-  // printf("index after advance is: %zu \n", getIndex(p));
-
+  // parse_program(p);
   
   //   printTokens(tokens, 3);
   if (file_content != NULL) {
