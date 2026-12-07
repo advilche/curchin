@@ -5,6 +5,16 @@
 
 #include "lexhelper.h"
 
+typedef enum {
+    NODE_INT_LITERAL,
+    NODE_IDENTIFIER,
+    NODE_BINARY_OP,
+    NODE_IF_STMT,
+    NODE_RETURN_STMT,
+    NODE_FUNCTION
+} NodeKind;
+
+typedef struct ASTNodeObj *ASTNode; 
 typedef struct ParserObj *Parser;
 
 /*** Constructors-Destructors ***/
@@ -20,9 +30,15 @@ Token expect(Parser p, TokenType type);
 
 /*** Parsing functions ***/
 
-bool parse_program(Parser p);
-bool parse_statement(Parser p);
-bool parse_expression(Parser p);
+ASTNode parse_program(Parser p);
+ASTNode parse_statement(Parser p);
+ASTNode parse_expression(Parser p);
+
+/*** ASTNode Constructors-Destructors ***/
+
+ASTNode newIntLiteral(long value);
+ASTNode newReturnStmt(ASTNode expression);
+ASTNode newFunction(Token name, ASTNode body);
 
 /**
 
@@ -36,4 +52,4 @@ expression  = integer
 
 
 /*** Other Functions ***/
-
+void printAST(ASTNode node);

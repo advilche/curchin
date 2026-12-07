@@ -6,6 +6,7 @@ typedef struct TokenObj {
   Token next;
 
   const char *start;
+  char *name;
   size_t length;
 } TokenObj;
 
@@ -19,23 +20,39 @@ typedef struct TokenArrayObj {
 /*** Constructors-Destructors ***/
 
 Token newToken(TokenType type, const char *start, size_t length) {
-  Token t = malloc(sizeof(TokenObj));
+    Token t = malloc(sizeof(*t));
 
-  t->type = type;
-  t->start = start;
-  t->length = length;
+    if (t == NULL) {
+        fprintf(stderr, "Failed to allocate token\n");
+        exit(EXIT_FAILURE);
+    }
 
-  t->prev = NULL;
-  t->next = NULL;
+    t->name = malloc(length + 1);
 
-  return t;
+    if (t->name == NULL) {
+        free(t);
+        fprintf(stderr, "Failed to allocate token name\n");
+        exit(EXIT_FAILURE);
+    }
+
+    memcpy(t->name, start, length);
+    t->name[length] = '\0';
+
+    t->type = type;
+    t->start = start;
+    t->length = length;
+    t->prev = NULL;
+    t->next = NULL;
+
+    return t;
 }
 
 void freeToken(Token *pT) {
-  if ((pT != NULL) && (*pT != NULL)) {
-    free(*pT);
-    *pT = NULL;
-  }
+    if (pT != NULL && *pT != NULL) {
+        free((*pT)->name);
+        free(*pT);
+        *pT = NULL;
+    }
 }
 
 TokenArray newTokenArray() {
@@ -66,6 +83,26 @@ void freeTokenArray(TokenArray *pTA) {
 }
 
 /*** Access Functions ***/
+
+const char *getTokenName(Token token) {
+    assert(token != NULL);
+    return token->name;
+}
+
+char *copyTokenName(Token token) {
+    char *name = malloc(token->length + 1);
+
+    if (name == NULL) {
+        fprintf(stderr, "Failed to allocate token name\n");
+        exit(EXIT_FAILURE);
+    }
+
+    memcpy(name, token->start, token->length);
+    name[token->length] = '\0';
+
+    return name;
+}
+
 size_t length(TokenArray tA) { return tA->length; }
 
 Token getFront(TokenArray tokens) {
@@ -119,27 +156,22 @@ void appendToken(TokenArray tA, Token t) {
 }
 
 void deleteFront(TokenArray tA) {
-  if (tA == NULL) {
-    printf("Token Array Error: calling deleteFront() on NULL Token Array "
-           "reference\n");
-    exit(EXIT_FAILURE);
-  }
+    if (tA == NULL || tA->length == 0) {
+        fprintf(stderr, "Cannot delete from a null or empty token array\n");
+        exit(EXIT_FAILURE);
+    }
 
-  if (tA->length <= 0) {
-    printf("Token Array Error: calling deleteFront() on empty Token Array "
-           "reference\n");
-    exit(EXIT_FAILURE);
-  }
+    Token t = tA->front;
+    tA->front = t->next;
 
-  Token t = tA->front;
-  if (tA->length > 1) {
-    tA->front = tA->front->next;
-    tA->front->prev = NULL;
-  } else {
-    tA->front = tA->back = NULL;
-  }
+    if (tA->front != NULL) {
+        tA->front->prev = NULL;
+    } else {
+        tA->back = NULL;
+    }
 
-  freeToken(&t);
+    tA->length--;
+    freeToken(&t);
 }
 
 /*** Other Functions ***/
@@ -161,13 +193,28 @@ void printTokenArray(FILE *out, TokenArray tA) {
 }
 
 TokenArray copyTokenArray(TokenArray tA) {
-  TokenArray copy_tA = newTokenArray();
-  Token current = tA->front;
-  while (current != NULL) {
-    appendToken(copy_tA, current);
-    current = current->next;
-  }
-  return copy_tA;
+    assert(tA != NULL);
+
+    TokenArray copy = newTokenArray();
+
+    if (copy == NULL) {
+        fprintf(stderr, "Failed to allocate token array\n");
+        exit(EXIT_FAILURE);
+    }
+
+    for (Token current = tA->front;
+         current != NULL;
+         current = current->next) {
+        Token duplicate = newToken(
+            current->type,
+            current->start,
+            current->length
+        );
+
+        appendToken(copy, duplicate);
+    }
+
+    return copy;
 }
 
 bool is_semi_colon(uint32_t val) { return (val == ';'); }

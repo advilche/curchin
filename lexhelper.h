@@ -15,6 +15,7 @@
 #include <sys/types.h>
 #include <unistd.h>
 #include <wctype.h>
+#include <assert.h>
 
 #define EXIT_SUCCESS 0
 #define EXIT_FAILURE 1
@@ -51,6 +52,7 @@ TokenArray newTokenArray();
 void freeTokenArray(TokenArray *tA);
 
 /*** Access Functions ***/
+char *copyTokenName(Token token);
 TokenArray copyTokenArray(TokenArray tA);
 size_t length(TokenArray tA);
 Token getFront(TokenArray tokens);
@@ -66,6 +68,7 @@ void deleteFront(TokenArray tA);
 /*** Other Functions ***/
 void printTokenArray(FILE *out, TokenArray tA);
 void printToken(Token token);
+const char *getTokenName(Token token);
 
 bool is_semi_colon(uint32_t val);
 bool is_eof(uint32_t val);

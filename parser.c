@@ -16,20 +16,12 @@ int main(int argc, const char *argv[]) {
   }
 
   TokenArray tokens = tokenize(file_content);
-  // printTokenArray(stdout, tokens);
-  TokenArray tokens2 = copyTokenArray(tokens);
-  // printTokenArray(stdout, tokens2);
 
   Parser p = newParser(tokens);
-  Parser copy = newParser(tokens2);
 
-  if (parse_program(p) == true) {
-    printf("program is true\n");
-  }
-
-  // parse_program(p);
+  ASTNode ast = parse_program(p);
+  printAST(ast);
   
-  //   printTokens(tokens, 3);
   if (file_content != NULL) {
     printf("File Content:\n%s\n", file_content);
 
