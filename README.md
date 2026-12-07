@@ -1,5 +1,5 @@
 # CUrchin compiler
-CUchin is a hand-written single pass, ahead of time compiler in C. It will soon make use of a recursive-descent parser. It has started with a very small C subset, currently in tokenizing phase. For example...
+CUrchin is a hand-written single pass, ahead of time compiler in C. It will soon make use of a recursive-descent parser. It has started with a very small C subset, currently in tokenizing phase. For example...
 
 ```c
 return 21;
