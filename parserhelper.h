@@ -1,14 +1,54 @@
+#pragma once
+
 #include <stdio.h>
 #include <stdlib.h>
 
 #include "lexhelper.h"
 
+typedef enum {
+  NODE_INT_LITERAL,
+  NODE_IDENTIFIER,
+  NODE_BINARY_OP,
+  NODE_IF_STMT,
+  NODE_RETURN_STMT,
+  NODE_FUNCTION
+} NodeKind;
+
+typedef struct ASTNodeObj *ASTNode;
 typedef struct ParserObj *Parser;
 
 /*** Constructors-Destructors ***/
+Parser newParser(TokenArray tokens);
+void freeParser(Parser p);
 
 /*** Access functions ***/
+size_t getIndex(Parser p);
+Token getCurrent(Parser p);
+Token peek(Parser p);
+Token advance(Parser p);
+Token expect(Parser p, TokenType type);
+
+/*** Parsing functions ***/
+
+ASTNode parse_program(Parser p);
+ASTNode parse_statement(Parser p);
+ASTNode parse_expression(Parser p);
+
+/*** ASTNode Constructors-Destructors ***/
+
+ASTNode newIntLiteral(long value);
+ASTNode newReturnStmt(ASTNode expression);
+ASTNode newFunction(const char *name, ASTNode body);
+
+/**
+
+program     = "int" identifier "(" "void" ")" "{" statement "}" EOF
+statement   = "return" expression ";"
+expression  = integer
+
+**/
 
 /*** Manipulation procedures ***/
 
 /*** Other Functions ***/
+void printAST(ASTNode node);

@@ -1,0 +1,13 @@
+# environment vars
+.env
+
+# test file
+main.c
+
+# build outputs
+parser
+*.d
+*.o
+
+# OS files
+.DS_Store

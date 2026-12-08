@@ -44,20 +44,15 @@ TokenArray tokenize(char *file_content) {
         appendToken(tArray, token);
 
       } else {
-        // printf("prob an identifier\n");
         Token token =
             newToken(TOKEN_IDENTIFIER, &file_content[start], word_length);
 
         appendToken(tArray, token);
       };
-
-      //  keyword checking end
-
       continue;
     }
 
     if (isspace((unsigned char)file_content[cursor])) {
-      // printf("is space \n");
       i++;
       continue;
     }
@@ -67,7 +62,6 @@ TokenArray tokenize(char *file_content) {
       numeric = &file_content[cursor];
 
       while (is_digit_u32(file_content[i])) {
-        // printf("is digi \n");
         i++;
       }
 
@@ -138,13 +132,12 @@ TokenArray tokenize(char *file_content) {
       i++;
     }
 
-    // if (is_eof(file_content[cursor] == EOF)) {
-
-    //   Token token = newToken(TOKEN_EOF, &file_content[cursor], (size_t)1);
-    //   appendToken(tArray, token);
-
-    //   i++;
-    // }
+    if (is_plus(file_content[cursor])) {
+      Token token =
+        newToken(TOKEN_PLUS, &file_content[cursor], (size_t)1);
+      appendToken(tArray, token);
+      i++;
+    }
   }
 
   return tArray;

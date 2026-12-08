@@ -15,10 +15,14 @@ int main(int argc, const char *argv[]) {
     err(EXIT_FAILURE, "File Error: file_content not read");
   }
 
-  TokenArray tArray = tokenize(file_content);
-  printTokenArray(stdout, tArray);
+  TokenArray tokens = tokenize(file_content);
+  printTokenArray(stdout, tokens);
 
-  //   printTokens(tokens, 3);
+  // Parser p = newParser(tokens);
+
+  // ASTNode ast = parse_program(p);
+  // printAST(ast);
+
   if (file_content != NULL) {
     printf("File Content:\n%s\n", file_content);
 
