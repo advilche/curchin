@@ -36,6 +36,7 @@ typedef enum {
   TOKEN_INTEGER,
   TOKEN_OP,
   TOKEN_EOF,
+  TOKEN_PLUS,
 } TokenType;
 
 typedef enum {
@@ -79,6 +80,7 @@ bool is_right_brace(uint32_t val);
 bool is_left_bracket(uint32_t val);
 bool is_right_bracket(uint32_t val);
 bool is_digit_u32(uint32_t val);
+bool is_plus(uint32_t val);
 const char *tokenTypeToString(TokenType type);
 char *read_file_to_string(const char *filepath);
 

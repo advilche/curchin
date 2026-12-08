@@ -221,6 +221,7 @@ bool is_right_brace(uint32_t val) { return (val) == '}'; }
 bool is_right_bracket(uint32_t val) { return (val) == ']'; }
 bool is_left_bracket(uint32_t val) { return (val) == '['; }
 bool is_digit_u32(uint32_t val) { return (val >= '0' && val <= '9'); }
+bool is_plus(uint32_t val) {return (val) == '+';}
 
 const char *tokenTypeToString(TokenType type) {
   switch (type) {
@@ -268,6 +269,9 @@ const char *tokenTypeToString(TokenType type) {
 
   case TOKEN_EOF:
     return "eof";
+
+  case TOKEN_PLUS:
+    return "plus";
 
   default:
     return "UNKNOWN";

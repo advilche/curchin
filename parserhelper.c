@@ -26,6 +26,12 @@ struct ASTNodeObj {
       const char *name;
       ASTNode body;
     } function;
+
+    struct {
+      TokenType operator;
+      ASTNode left;
+      ASTNode right;
+    } binary_op;
   } data;
 };
 
