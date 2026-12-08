@@ -3,6 +3,7 @@
 #ifndef LEXHELPER_H
 #define LEXHELPER_H
 
+#include <assert.h>
 #include <err.h>
 #include <fcntl.h>
 #include <regex.h>
@@ -15,7 +16,6 @@
 #include <sys/types.h>
 #include <unistd.h>
 #include <wctype.h>
-#include <assert.h>
 
 #define EXIT_SUCCESS 0
 #define EXIT_FAILURE 1

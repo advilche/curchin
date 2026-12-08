@@ -20,39 +20,39 @@ typedef struct TokenArrayObj {
 /*** Constructors-Destructors ***/
 
 Token newToken(TokenType type, const char *start, size_t length) {
-    Token t = malloc(sizeof(*t));
+  Token t = malloc(sizeof(*t));
 
-    if (t == NULL) {
-        fprintf(stderr, "Failed to allocate token\n");
-        exit(EXIT_FAILURE);
-    }
+  if (t == NULL) {
+    fprintf(stderr, "Failed to allocate token\n");
+    exit(EXIT_FAILURE);
+  }
 
-    t->name = malloc(length + 1);
+  t->name = malloc(length + 1);
 
-    if (t->name == NULL) {
-        free(t);
-        fprintf(stderr, "Failed to allocate token name\n");
-        exit(EXIT_FAILURE);
-    }
+  if (t->name == NULL) {
+    free(t);
+    fprintf(stderr, "Failed to allocate token name\n");
+    exit(EXIT_FAILURE);
+  }
 
-    memcpy(t->name, start, length);
-    t->name[length] = '\0';
+  memcpy(t->name, start, length);
+  t->name[length] = '\0';
 
-    t->type = type;
-    t->start = start;
-    t->length = length;
-    t->prev = NULL;
-    t->next = NULL;
+  t->type = type;
+  t->start = start;
+  t->length = length;
+  t->prev = NULL;
+  t->next = NULL;
 
-    return t;
+  return t;
 }
 
 void freeToken(Token *pT) {
-    if (pT != NULL && *pT != NULL) {
-        free((*pT)->name);
-        free(*pT);
-        *pT = NULL;
-    }
+  if (pT != NULL && *pT != NULL) {
+    free((*pT)->name);
+    free(*pT);
+    *pT = NULL;
+  }
 }
 
 TokenArray newTokenArray() {
@@ -85,22 +85,22 @@ void freeTokenArray(TokenArray *pTA) {
 /*** Access Functions ***/
 
 const char *getTokenName(Token token) {
-    assert(token != NULL);
-    return token->name;
+  assert(token != NULL);
+  return token->name;
 }
 
 char *copyTokenName(Token token) {
-    char *name = malloc(token->length + 1);
+  char *name = malloc(token->length + 1);
 
-    if (name == NULL) {
-        fprintf(stderr, "Failed to allocate token name\n");
-        exit(EXIT_FAILURE);
-    }
+  if (name == NULL) {
+    fprintf(stderr, "Failed to allocate token name\n");
+    exit(EXIT_FAILURE);
+  }
 
-    memcpy(name, token->start, token->length);
-    name[token->length] = '\0';
+  memcpy(name, token->start, token->length);
+  name[token->length] = '\0';
 
-    return name;
+  return name;
 }
 
 size_t length(TokenArray tA) { return tA->length; }
@@ -156,22 +156,22 @@ void appendToken(TokenArray tA, Token t) {
 }
 
 void deleteFront(TokenArray tA) {
-    if (tA == NULL || tA->length == 0) {
-        fprintf(stderr, "Cannot delete from a null or empty token array\n");
-        exit(EXIT_FAILURE);
-    }
+  if (tA == NULL || tA->length == 0) {
+    fprintf(stderr, "Cannot delete from a null or empty token array\n");
+    exit(EXIT_FAILURE);
+  }
 
-    Token t = tA->front;
-    tA->front = t->next;
+  Token t = tA->front;
+  tA->front = t->next;
 
-    if (tA->front != NULL) {
-        tA->front->prev = NULL;
-    } else {
-        tA->back = NULL;
-    }
+  if (tA->front != NULL) {
+    tA->front->prev = NULL;
+  } else {
+    tA->back = NULL;
+  }
 
-    tA->length--;
-    freeToken(&t);
+  tA->length--;
+  freeToken(&t);
 }
 
 /*** Other Functions ***/
@@ -193,28 +193,22 @@ void printTokenArray(FILE *out, TokenArray tA) {
 }
 
 TokenArray copyTokenArray(TokenArray tA) {
-    assert(tA != NULL);
+  assert(tA != NULL);
 
-    TokenArray copy = newTokenArray();
+  TokenArray copy = newTokenArray();
 
-    if (copy == NULL) {
-        fprintf(stderr, "Failed to allocate token array\n");
-        exit(EXIT_FAILURE);
-    }
+  if (copy == NULL) {
+    fprintf(stderr, "Failed to allocate token array\n");
+    exit(EXIT_FAILURE);
+  }
 
-    for (Token current = tA->front;
-         current != NULL;
-         current = current->next) {
-        Token duplicate = newToken(
-            current->type,
-            current->start,
-            current->length
-        );
+  for (Token current = tA->front; current != NULL; current = current->next) {
+    Token duplicate = newToken(current->type, current->start, current->length);
 
-        appendToken(copy, duplicate);
-    }
+    appendToken(copy, duplicate);
+  }
 
-    return copy;
+  return copy;
 }
 
 bool is_semi_colon(uint32_t val) { return (val == ';'); }

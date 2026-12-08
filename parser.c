@@ -21,7 +21,7 @@ int main(int argc, const char *argv[]) {
 
   ASTNode ast = parse_program(p);
   printAST(ast);
-  
+
   if (file_content != NULL) {
     printf("File Content:\n%s\n", file_content);
 

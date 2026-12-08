@@ -1,5 +1,5 @@
 CC = gcc
-CFLAGS = -Wall -Wextra -g
+CFLAGS = -Wall -Wextra -Werror=incompatible-pointer-types -g
 DEPFLAGS = -MMD -MP
 
 TARGET = parser
