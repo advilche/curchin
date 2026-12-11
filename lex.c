@@ -132,6 +132,13 @@ TokenArray tokenize(char *file_content) {
       i++;
     }
 
+    if (is_minus(file_content[cursor])) {
+      Token token =
+        newToken(TOKEN_PLUS, &file_content[cursor], (size_t)1);
+      appendToken(tArray, token);
+      i++;
+    }
+
     if (is_plus(file_content[cursor])) {
       Token token =
         newToken(TOKEN_PLUS, &file_content[cursor], (size_t)1);

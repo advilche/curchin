@@ -37,6 +37,7 @@ typedef enum {
   TOKEN_OP,
   TOKEN_EOF,
   TOKEN_PLUS,
+  TOKEN_MINUS
 } TokenType;
 
 typedef enum {
@@ -58,7 +59,7 @@ TokenArray copyTokenArray(TokenArray tA);
 size_t length(TokenArray tA);
 Token getFront(TokenArray tokens);
 Token getBack(TokenArray tokens);
-Token nextToken(Token token);
+Token getNext(Token token);
 TokenType getKind(Token token);
 TokenArray tokenize(char *file_content);
 
@@ -81,6 +82,7 @@ bool is_left_bracket(uint32_t val);
 bool is_right_bracket(uint32_t val);
 bool is_digit_u32(uint32_t val);
 bool is_plus(uint32_t val);
+bool is_minus(uint32_t val);
 const char *tokenTypeToString(TokenType type);
 char *read_file_to_string(const char *filepath);
 

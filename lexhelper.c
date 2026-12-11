@@ -118,7 +118,7 @@ Token getBack(TokenArray tokens) {
   return tokens->back;
 }
 
-Token nextToken(Token token) {
+Token getNext(Token token) {
   if (token == NULL)
     return NULL;
   return token->next;
@@ -222,6 +222,7 @@ bool is_right_bracket(uint32_t val) { return (val) == ']'; }
 bool is_left_bracket(uint32_t val) { return (val) == '['; }
 bool is_digit_u32(uint32_t val) { return (val >= '0' && val <= '9'); }
 bool is_plus(uint32_t val) {return (val) == '+';}
+bool is_minus(uint32_t val) {return (val) == '-';}
 
 const char *tokenTypeToString(TokenType type) {
   switch (type) {
