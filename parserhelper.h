@@ -42,9 +42,11 @@ ASTNode newFunction(const char *name, ASTNode body);
 
 /**
 
-program     = "int" identifier "(" "void" ")" "{" statement "}" EOF
-statement   = "return" expression ";"
-expression  = integer
+program         = "int" identifier "(" "void" ")" "{" statement "}" EOF
+statement       = "return" expression ";"
+expression      = binOp | integer_literal
+binOp           = integer_literal op expression
+integer_literal = [0-9]+
 
 **/
 

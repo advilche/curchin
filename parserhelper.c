@@ -80,6 +80,22 @@ ASTNode newIntLiteral(long value) {
   return node;
 }
 
+ASTNode newBinOp(TokenType operator, ASTNode left, ASTNode right) {
+    ASTNode node = malloc(sizeof(*node));
+
+    if (node == NULL) {
+        fprintf(stderr, "Failed to allocate binary-expression node\n");
+        exit(EXIT_FAILURE);
+    }
+
+    node->kind = NODE_BINARY_OP;
+    node->data.binary_op.operator = operator;
+    node->data.binary_op.left = left;
+    node->data.binary_op.right = right;
+
+    return node;
+}
+
 Parser newParser(TokenArray tokens) {
   Parser p = malloc(sizeof(ParserObj));
 
@@ -114,7 +130,6 @@ ASTNode parse_program(Parser p) {
   expect(p, TOKEN_LEFT_CURLY);
   printf("made it to token_left_curly\n");
   ASTNode statement = parse_statement(p);
-  expect(p, TOKEN_RIGHT_CURLY);
   printf("made it to token_right_curly\n");
 
   return newFunction(getTokenName(function), statement);
@@ -127,22 +142,60 @@ ASTNode parse_statement(Parser p) {
 
   ASTNode expression = parse_expression(p);
 
-  expect(p, TOKEN_SEMI_COLON);
   printf("made it to semicolon\n");
 
   return newReturnStmt(expression);
 }
 
 ASTNode parse_expression(Parser p) {
-  printf("made it inside expression\n");
-  Token current = expect(p, TOKEN_INTEGER);
-  printf("made it to token_integer\n");
+  if (getKind(getCurrent(p)) != TOKEN_INTEGER) {
+    exit(EXIT_FAILURE);
+  }
 
-  char *text = copyTokenName(current);
-  long value = strtol(text, NULL, 10);
-  free(text);
+  Token next = peek(p);
+  printf("current is an int\n");
 
-  return newIntLiteral(value);
+  switch (getKind(next)) {
+    case TOKEN_SEMI_COLON:
+      printf("semi colon\n");
+      Token current = expect(p, TOKEN_INTEGER);
+      printf("made it to token_integer\n");
+      
+      char *textCurrent = copyTokenName(current);
+      long valueCurrent = strtol(textCurrent, NULL, 10);
+      free(textCurrent);
+
+      return newIntLiteral(valueCurrent);
+      break;
+    case TOKEN_PLUS:
+      printf("next is pluh\n");
+
+      current = expect(p, TOKEN_INTEGER);
+      textCurrent = copyTokenName(current);
+      valueCurrent = strtol(textCurrent, NULL, 10);
+
+      Token nexter = getNext(next);                       // Token 2
+      char *textNexter = copyTokenName(nexter);           // char * "2"
+      long valueNexter = strtol(textNexter, NULL, 10);    // long 2
+      
+      ASTNode left = newIntLiteral(valueCurrent); 
+      ASTNode right = newIntLiteral(valueNexter);
+
+      free(textCurrent);
+      free(textNexter);
+
+      return newBinOp(TOKEN_PLUS, left, right);
+      break;
+    case TOKEN_MINUS:
+      printf("minus\n");
+      return newBinOp(TOKEN_MINUS, left, right);
+      break;
+    default:
+      printf("didn't recognize token kind\n");
+      break;
+  }
+
+  exit(EXIT_FAILURE);
 }
 
 /*** Manipulation procedures ***/
@@ -150,14 +203,14 @@ Token peek(Parser p) {
   if (p == NULL)
     exit(EXIT_FAILURE);
 
-  return nextToken(p->current);
+  return getNext(p->current);
 }
 
 Token advance(Parser p) {
   if (p == NULL)
     exit(EXIT_FAILURE);
 
-  p->current = nextToken(p->current);
+  p->current = getNext(p->current);
   p->index += 1;
 
   return p->current;
@@ -204,6 +257,13 @@ static void printASTIndented(ASTNode node, size_t depth) {
   case NODE_FUNCTION:
     printf("Function: %s\n", node->data.function.name);
     printASTIndented(node->data.function.body, depth + 1);
+    break;
+
+  case NODE_BINARY_OP:
+    printf("Binary: %s\n",
+      tokenTypeToString(node->data.binary_op.operator));
+    printASTIndented(node->data.binary_op.left, depth + 1);
+    printASTIndented(node->data.binary_op.right, depth + 1);
     break;
 
   default:
