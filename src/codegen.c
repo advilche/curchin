@@ -1,0 +1,99 @@
+#include <limits.h>
+
+#include "codegen.h"
+
+/* Apple's toolchain prefixes C symbol names with an underscore. */
+#ifdef __APPLE__
+#define SYMBOL_PREFIX "_"
+#else
+#define SYMBOL_PREFIX ""
+#endif
+
+/* Loads an integer literal into the 32-bit register w<reg>. */
+static int emit_literal(ASTNode node, int reg, FILE *out) {
+  if (node == NULL || getNodeKind(node) != NODE_INT_LITERAL) {
+    fprintf(stderr, "codegen: expected an integer literal\n");
+    return -1;
+  }
+
+  long value = getIntValue(node);
+  if (value < 0 || value > INT_MAX) {
+    fprintf(stderr, "codegen: integer literal is too large for int\n");
+    return -1;
+  }
+
+  /* One instruction holds 16 bits, so larger values take two. */
+  fprintf(out, "    movz w%d, #%ld\n", reg, value & 0xFFFF);
+  if (value > 0xFFFF) {
+    fprintf(out, "    movk w%d, #%ld, lsl #16\n", reg, value >> 16);
+  }
+
+  return 0;
+}
+
+/* Leaves the value of the expression in w0. */
+static int emit_expression(ASTNode node, FILE *out) {
+  if (node == NULL) {
+    fprintf(stderr, "codegen: missing expression\n");
+    return -1;
+  }
+
+  if (getNodeKind(node) != NODE_BINARY_OP) {
+    return emit_literal(node, 0, out);
+  }
+
+  const char *instruction;
+  switch (getOperator(node)) {
+  case TOKEN_PLUS:
+    instruction = "add";
+    break;
+  case TOKEN_MINUS:
+    instruction = "sub";
+    break;
+  default:
+    fprintf(stderr, "codegen: unsupported binary operator\n");
+    return -1;
+  }
+
+  /* Both operands are literals in the current grammar. Nested expressions
+   * will need to save the left result before evaluating the right. */
+  if (emit_literal(getLeft(node), 0, out) != 0 ||
+      emit_literal(getRight(node), 1, out) != 0) {
+    return -1;
+  }
+
+  fprintf(out, "    %s w0, w0, w1\n", instruction);
+  return 0;
+}
+
+static int emit_statement(ASTNode node, FILE *out) {
+  if (node == NULL || getNodeKind(node) != NODE_RETURN_STMT) {
+    fprintf(stderr, "codegen: expected a return statement\n");
+    return -1;
+  }
+
+  /* The AArch64 calling convention returns an int in w0. */
+  if (emit_expression(getReturnExpression(node), out) != 0) {
+    return -1;
+  }
+
+  fprintf(out, "    ret\n");
+  return 0;
+}
+
+int generate_assembly(ASTNode program, FILE *out) {
+  if (program == NULL || out == NULL ||
+      getNodeKind(program) != NODE_FUNCTION) {
+    fprintf(stderr, "codegen: expected a function\n");
+    return -1;
+  }
+
+  const char *name = getFunctionName(program);
+
+  fprintf(out, "    .text\n");
+  fprintf(out, "    .globl %s%s\n", SYMBOL_PREFIX, name);
+  fprintf(out, "    .p2align 2\n");
+  fprintf(out, "%s%s:\n", SYMBOL_PREFIX, name);
+
+  return emit_statement(getFunctionBody(program), out);
+}

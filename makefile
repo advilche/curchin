@@ -22,10 +22,12 @@ TARGET = parser
 SRCS = $(SRC_DIR)/parser.c \
        $(SRC_DIR)/parserhelper.c \
        $(SRC_DIR)/lex.c \
-       $(SRC_DIR)/lexhelper.c
+       $(SRC_DIR)/lexhelper.c \
+       $(SRC_DIR)/codegen.c
 
 HEADERS = $(INC_DIR)/parserhelper.h \
-          $(INC_DIR)/lexhelper.h
+          $(INC_DIR)/lexhelper.h \
+          $(INC_DIR)/codegen.h
 
 OBJS = $(SRCS:$(SRC_DIR)/%.c=$(BUILD_DIR)/%.o)
 
@@ -35,7 +37,7 @@ CORE_OBJS = $(filter-out $(BUILD_DIR)/parser.o,$(OBJS))
 # Test files
 # ============================================================================
 
-TEST_NAMES = test_lexer test_parser test_ast test_programs
+TEST_NAMES = test_lexer test_parser test_ast test_programs test_codegen
 
 TEST_OBJS = $(addprefix $(BUILD_DIR)/,$(addsuffix .o,$(TEST_NAMES)))
 TEST_BINS = $(addprefix $(BUILD_DIR)/,$(TEST_NAMES))
@@ -67,7 +69,7 @@ $(TEST_OBJS): $(BUILD_DIR)/%.o: $(TEST_DIR)/%.c | $(BUILD_DIR)
 $(TEST_BINS): $(BUILD_DIR)/%: $(BUILD_DIR)/%.o $(CORE_OBJS)
 	$(CC) $(LDFLAGS) -o $@ $^ $(LDLIBS)
 
-test: $(TEST_BINS)
+test: $(TARGET) $(TEST_BINS)
 	@status=0; \
 	for test in $(TEST_BINS); do \
 		echo "Running $$test"; \

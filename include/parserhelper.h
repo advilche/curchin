@@ -39,6 +39,18 @@ ASTNode parse_expression(Parser p);
 ASTNode newIntLiteral(long value);
 ASTNode newReturnStmt(ASTNode expression);
 ASTNode newFunction(const char *name, ASTNode body);
+ASTNode newBinOp(TokenType op, ASTNode left, ASTNode right);
+
+/*** ASTNode Access functions ***/
+/* Each getter requires a node of the matching kind. */
+NodeKind getNodeKind(ASTNode node);
+long getIntValue(ASTNode node);
+ASTNode getReturnExpression(ASTNode node);
+const char *getFunctionName(ASTNode node);
+ASTNode getFunctionBody(ASTNode node);
+TokenType getOperator(ASTNode node);
+ASTNode getLeft(ASTNode node);
+ASTNode getRight(ASTNode node);
 
 /**
 

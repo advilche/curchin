@@ -21,8 +21,14 @@ Length: 1
 ## Usage
 
 ```bash
-./lexer main.c 
+make
+./parser main.c          # print tokens and AST
+./parser main.c -o out   # also write out.s and out.o, and link out
+./out; echo $?
 ```
+
+Code generation targets ARM64. An exit status holds only the low 8 bits of the
+return value.
 
 ## Contributing
 

@@ -96,6 +96,48 @@ ASTNode newBinOp(TokenType operator, ASTNode left, ASTNode right) {
     return node;
 }
 
+/*** ASTNode Access functions ***/
+
+NodeKind getNodeKind(ASTNode node) {
+  assert(node != NULL);
+  return node->kind;
+}
+
+long getIntValue(ASTNode node) {
+  assert(getNodeKind(node) == NODE_INT_LITERAL);
+  return node->data.int_literal.value;
+}
+
+ASTNode getReturnExpression(ASTNode node) {
+  assert(getNodeKind(node) == NODE_RETURN_STMT);
+  return node->data.return_stmt.expression;
+}
+
+const char *getFunctionName(ASTNode node) {
+  assert(getNodeKind(node) == NODE_FUNCTION);
+  return node->data.function.name;
+}
+
+ASTNode getFunctionBody(ASTNode node) {
+  assert(getNodeKind(node) == NODE_FUNCTION);
+  return node->data.function.body;
+}
+
+TokenType getOperator(ASTNode node) {
+  assert(getNodeKind(node) == NODE_BINARY_OP);
+  return node->data.binary_op.operator;
+}
+
+ASTNode getLeft(ASTNode node) {
+  assert(getNodeKind(node) == NODE_BINARY_OP);
+  return node->data.binary_op.left;
+}
+
+ASTNode getRight(ASTNode node) {
+  assert(getNodeKind(node) == NODE_BINARY_OP);
+  return node->data.binary_op.right;
+}
+
 Parser newParser(TokenArray tokens) {
   Parser p = malloc(sizeof(ParserObj));
 

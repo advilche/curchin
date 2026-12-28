@@ -10,7 +10,9 @@
 #include <sys/wait.h>
 #include <unistd.h>
 
+#ifndef TEST_TIMEOUT_SECONDS
 #define TEST_TIMEOUT_SECONDS 2
+#endif
 
 static int tests_run = 0;
 static int tests_failed = 0;
