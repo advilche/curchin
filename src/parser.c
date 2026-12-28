@@ -54,37 +54,57 @@ static void build_executable(ASTNode ast, const char *output) {
   run_tool(link);
 }
 
+static void usage(const char *program) {
+  errx(EXIT_FAILURE, "usage: %s [--debug] <file.c> [-o <executable>]", program);
+}
+
 int main(int argc, const char *argv[]) {
-  if (argc != 2 && !(argc == 4 && strcmp(argv[2], "-o") == 0)) {
-    errx(EXIT_FAILURE, "usage: %s <file.c> [-o <executable>]", argv[0]);
+  const char *input = NULL;
+  const char *output = NULL;
+  bool debug = false;
+
+  for (int i = 1; i < argc; i++) {
+    if (strcmp(argv[i], "--debug") == 0) {
+      debug = true;
+    } else if (strcmp(argv[i], "-o") == 0 && i + 1 < argc && output == NULL) {
+      output = argv[++i];
+    } else if (argv[i][0] != '-' && input == NULL) {
+      input = argv[i];
+    } else {
+      usage(argv[0]);
+    }
   }
 
-  char *file_content = read_file_to_string(argv[1]);
+  if (input == NULL) {
+    usage(argv[0]);
+  }
+
+  char *file_content = read_file_to_string(input);
 
   if (file_content == NULL) {
     err(EXIT_FAILURE, "File Error: file_content not read");
   }
 
   TokenArray tokens = tokenize(file_content);
-  printTokenArray(stdout, tokens);
+  if (debug) {
+    printTokenArray(stdout, tokens);
+  }
 
   Parser p = newParser(tokens);
+  setParserDebug(p, debug);
 
   ASTNode ast = parse_program(p);
-  printAST(ast);
-
-  if (argc == 4) {
-    build_executable(ast, argv[3]);
-  }
-
-  if (file_content != NULL) {
+  if (debug) {
+    printAST(ast);
     printf("File Content:\n%s\n", file_content);
-
-    free(file_content);
+    fflush(stdout); /* so the fork in run_tool does not repeat the output */
   }
 
-  // free(tokens);
-  // free(file_content);
+  if (output != NULL) {
+    build_executable(ast, output);
+  }
+
+  free(file_content);
 
   return 0;
 }

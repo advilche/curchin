@@ -45,10 +45,18 @@ static void subtraction(void) {
                "      Integer: 21\n      Integer: 2\n");
 }
 
+static void chain_is_left_associative(void) {
+  check_source("int main(void) { return 10 - 5 + 2; }",
+               "Function: main\n  Return\n    Binary: plus\n"
+               "      Binary: minus\n        Integer: 10\n"
+               "        Integer: 5\n      Integer: 2\n");
+}
+
 int main(void) {
   RUN(hand_built_tree);
   RUN(integer_return);
   RUN(addition);
   RUN(subtraction);
+  RUN(chain_is_left_associative);
   return test_summary();
 }

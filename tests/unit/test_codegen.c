@@ -69,6 +69,68 @@ EXIT_TEST(subtract, "21 - 2", 19)
 EXIT_TEST(subtract_to_zero, "21 - 21", 0)
 EXIT_TEST(subtract_below_zero, "2 - 5", 253)
 
+EXIT_TEST(chained_add, "1 + 2 + 3 + 4", 10)
+EXIT_TEST(chained_subtract_is_left_associative, "10 - 5 - 2", 3)
+EXIT_TEST(chained_mixed, "10 - 2 + 3 - 4", 7)
+EXIT_TEST(chain_dips_below_zero, "2 - 5 + 10", 7)
+
+static void long_chain(void) {
+  char expression[200] = "0";
+  for (int i = 0; i < 40; i++)
+    strcat(expression, " + 1");
+  check_exit(expression, 40);
+}
+
+/* The parser cannot build a right-nested tree until it has parentheses, so
+ * this one is built by hand: 10 - (5 - 2). */
+static void right_nested_tree_runs(void) {
+  ASTNode inner =
+      newBinOp(TOKEN_MINUS, newIntLiteral(5), newIntLiteral(2));
+  ASTNode program = newFunction(
+      "main",
+      newReturnStmt(newBinOp(TOKEN_MINUS, newIntLiteral(10), inner)));
+
+  char asm_path[256];
+  char exe[256];
+  snprintf(asm_path, sizeof asm_path, "%s/out.s", work_dir);
+  snprintf(exe, sizeof exe, "%s/out", work_dir);
+
+  FILE *out = fopen(asm_path, "w");
+  CHECK(out != NULL);
+  CHECK(generate_assembly(program, out) == 0);
+  CHECK(fclose(out) == 0);
+
+  char *build[] = {"/usr/bin/cc", asm_path, "-o", exe, NULL};
+  CHECK(run_program(build) == 0);
+  char *run[] = {exe, NULL};
+  CHECK(run_program(run) == 7);
+}
+
+/* Without --debug a successful compile prints nothing. */
+static void check_output(char *flag, int want_output) {
+  char path[256];
+  char captured[256];
+  snprintf(path, sizeof path, "%s/in.c", work_dir);
+  snprintf(captured, sizeof captured, "%s/stdout", work_dir);
+
+  FILE *f = fopen(path, "w");
+  CHECK(f != NULL);
+  fputs("int main(void) { return 1 + 2; }", f);
+  CHECK(fclose(f) == 0);
+
+  CHECK(freopen(captured, "w", stdout) != NULL);
+  char *args[] = {"./parser", path, flag, NULL};
+  CHECK(run_program(args) == 0);
+
+  f = fopen(captured, "r");
+  CHECK(f != NULL);
+  CHECK((fgetc(f) != EOF) == want_output);
+  fclose(f);
+}
+
+static void quiet_by_default(void) { check_output(NULL, 0); }
+static void debug_flag_prints(void) { check_output("--debug", 1); }
+
 static void literal_too_large_is_rejected(void) {
   char exe[256];
   CHECK(compile("int main(void) { return 2147483648; }", exe, sizeof exe) != 0);
@@ -98,7 +160,7 @@ static void emits_return_sequence(void) {
 }
 
 static void remove_work_dir(void) {
-  const char *files[] = {"in.c", "out", "out.s", "out.o"};
+  const char *files[] = {"in.c", "out", "out.s", "out.o", "stdout"};
   for (size_t i = 0; i < sizeof files / sizeof files[0]; i++) {
     char path[256];
     snprintf(path, sizeof path, "%s/%s", work_dir, files[i]);
@@ -127,6 +189,14 @@ int main(void) {
   RUN(subtract);
   RUN(subtract_to_zero);
   RUN(subtract_below_zero);
+  RUN(chained_add);
+  RUN(chained_subtract_is_left_associative);
+  RUN(chained_mixed);
+  RUN(chain_dips_below_zero);
+  RUN(long_chain);
+  RUN(right_nested_tree_runs);
+  RUN(quiet_by_default);
+  RUN(debug_flag_prints);
   RUN(literal_too_large_is_rejected);
   RUN(syntax_error_makes_no_executable);
   remove_work_dir();

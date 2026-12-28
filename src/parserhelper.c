@@ -8,6 +8,7 @@
 typedef struct ParserObj {
   Token current;
   size_t index;
+  bool debug;
 } ParserObj;
 
 struct ASTNodeObj {
@@ -143,8 +144,17 @@ Parser newParser(TokenArray tokens) {
 
   p->current = getFront(tokens);
   p->index = 0;
+  p->debug = false;
 
   return p;
+}
+
+void setParserDebug(Parser p, bool debug) { p->debug = debug; }
+
+static void trace(Parser p, const char *message) {
+  if (p->debug) {
+    printf("%s\n", message);
+  }
 }
 
 /*** Access functions ***/
@@ -160,20 +170,20 @@ Token getCurrent(Parser p) {
 
 ASTNode parse_program(Parser p) {
   expect(p, TOKEN_INT);
-  printf("made it to token_int\n");
+  trace(p, "made it to token_int");
   Token function = expect(p, TOKEN_IDENTIFIER);
-  printf("made it to token_identifier\n");
+  trace(p, "made it to token_identifier");
   expect(p, TOKEN_LEFT_PAREN);
-  printf("made it to token_left_paren\n");
+  trace(p, "made it to token_left_paren");
   expect(p, TOKEN_VOID);
-  printf("made it to token_void\n");
+  trace(p, "made it to token_void");
   expect(p, TOKEN_RIGHT_PAREN);
-  printf("made it to token_left_paren\n");
+  trace(p, "made it to token_right_paren");
   expect(p, TOKEN_LEFT_CURLY);
-  printf("made it to token_left_curly\n");
+  trace(p, "made it to token_left_curly");
   ASTNode statement = parse_statement(p);
   expect(p, TOKEN_RIGHT_CURLY);
-  printf("made it to token_right_curly\n");
+  trace(p, "made it to token_right_curly");
 
   if (getCurrent(p) != NULL) {
     fprintf(stderr, "Unexpected token after function body\n");
@@ -184,14 +194,14 @@ ASTNode parse_program(Parser p) {
 }
 
 ASTNode parse_statement(Parser p) {
-  printf("made it inside statement\n");
+  trace(p, "made it inside statement");
   expect(p, TOKEN_RETURN);
-  printf("made it to token_return\n");
+  trace(p, "made it to token_return");
 
   ASTNode expression = parse_expression(p);
 
   expect(p, TOKEN_SEMI_COLON);
-  printf("made it to semicolon\n");
+  trace(p, "made it to semicolon");
 
   return newReturnStmt(expression);
 }
@@ -203,20 +213,23 @@ static ASTNode parse_int_literal(Parser p) {
   return newIntLiteral(value);
 }
 
-// expression = integer_literal, [ binary_operator, integer_literal ]
-ASTNode parse_expression(Parser p) {
-  ASTNode left = parse_int_literal(p);
+static bool is_additive_operator(Token token) {
+  return token != NULL &&
+         (getKind(token) == TOKEN_PLUS || getKind(token) == TOKEN_MINUS);
+}
 
-  Token next = getCurrent(p);
-  if (next == NULL ||
-      (getKind(next) != TOKEN_PLUS && getKind(next) != TOKEN_MINUS)) {
-    return left;
+// expression = integer_literal, { binary_operator, integer_literal }
+ASTNode parse_expression(Parser p) {
+  ASTNode expression = parse_int_literal(p);
+
+  // wrapping the tree built so far makes + and - left associative
+  while (is_additive_operator(getCurrent(p))) {
+    TokenType op = getKind(getCurrent(p));
+    advance(p);
+    expression = newBinOp(op, expression, parse_int_literal(p));
   }
 
-  advance(p);
-  ASTNode right = parse_int_literal(p);
-
-  return newBinOp(getKind(next), left, right);
+  return expression;
 }
 
 /*** Manipulation procedures ***/

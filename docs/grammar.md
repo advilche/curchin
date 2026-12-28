@@ -68,27 +68,17 @@ return_statement = "return", expression, ";" ;
 expression = integer_literal ;
 ```
 
-Binary expression extension - In progress
+Binary expressions
 
 ```ebnf
-expression = integer_literal
-           | binary_expression ;
-
-binary_expression = integer_literal,
-                    binary_operator,
-                    integer_literal ;
+expression = integer_literal,
+             { binary_operator, integer_literal } ;
 
 binary_operator = "+" | "-" ;
 ```
 
-An equivalent definition for the initial binary expression implementation is:
-
-```ebnf
-expression = integer_literal,
-          [ binary_operator, integer_literal ] ;
-```
-
-This permits a single binary operation without introducing chained operations, precedence, or associativity.
+`+` and `-` can be chained. They have equal precedence and are left associative,
+so `10 - 5 - 2` means `(10 - 5) - 2`.
 
 ## 4. Supported examples
 
@@ -118,8 +108,8 @@ int main(void) {
 Expected AST:
 ```Plain text
 Function: main
-  return
-    BinaryOp: + 
+  Return
+    Binary: plus
       Integer: 21
       Integer: 2
 ```
@@ -135,9 +125,28 @@ int main(void) {
 Expected AST:
 ```Plain text
 Function: main
-  return
-    BinaryOp: -
+  Return
+    Binary: minus
       Integer: 21
+      Integer: 2
+```
+
+Chained operators
+
+```C
+int main(void) {
+  return 10 - 5 + 2;
+}
+```
+
+Expected AST:
+```Plain text
+Function: main
+  Return
+    Binary: plus
+      Binary: minus
+        Integer: 10
+        Integer: 5
       Integer: 2
 ```
 
@@ -152,8 +161,7 @@ In ParserHelper.C
 ## 7 Current limitations
 
 The current grammar does not yet specify:
-- operator precedence
-- operator associativity
+- precedence between different operator levels (there is only one so far)
 - parenthesized arithmetic expressions
 - unary expressions
 - variable declarations

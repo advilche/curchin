@@ -21,6 +21,9 @@ typedef struct ParserObj *Parser;
 Parser newParser(TokenArray tokens);
 void freeParser(Parser p);
 
+/* Prints parsing progress to stdout when enabled. Off by default. */
+void setParserDebug(Parser p, bool debug);
+
 /*** Access functions ***/
 size_t getIndex(Parser p);
 Token getCurrent(Parser p);
@@ -56,8 +59,7 @@ ASTNode getRight(ASTNode node);
 
 program         = "int" identifier "(" "void" ")" "{" statement "}" EOF
 statement       = "return" expression ";"
-expression      = binOp | integer_literal
-binOp           = integer_literal op expression
+expression      = integer_literal { ( "+" | "-" ) integer_literal }
 integer_literal = [0-9]+
 
 **/

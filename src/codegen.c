@@ -55,10 +55,21 @@ static int emit_expression(ASTNode node, FILE *out) {
     return -1;
   }
 
-  /* Both operands are literals in the current grammar. Nested expressions
-   * will need to save the left result before evaluating the right. */
-  if (emit_literal(getLeft(node), 0, out) != 0 ||
-      emit_literal(getRight(node), 1, out) != 0) {
+  if (emit_expression(getLeft(node), out) != 0) {
+    return -1;
+  }
+
+  /* Get the right operand into w1 without losing the left one in w0. */
+  ASTNode right = getRight(node);
+  if (right != NULL && getNodeKind(right) == NODE_BINARY_OP) {
+    /* sp must stay 16-byte aligned on AArch64 */
+    fprintf(out, "    str w0, [sp, #-16]!\n");
+    if (emit_expression(right, out) != 0) {
+      return -1;
+    }
+    fprintf(out, "    mov w1, w0\n");
+    fprintf(out, "    ldr w0, [sp], #16\n");
+  } else if (emit_literal(right, 1, out) != 0) {
     return -1;
   }
 

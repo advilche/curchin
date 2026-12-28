@@ -22,7 +22,7 @@ Length: 1
 
 ```bash
 make
-./parser main.c          # print tokens and AST
+./parser --debug main.c  # print tokens, parse trace and AST
 ./parser main.c -o out   # also write out.s and out.o, and link out
 ./out; echo $?
 ```
