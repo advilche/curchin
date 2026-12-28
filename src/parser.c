@@ -7,6 +7,7 @@
 int main(int argc, const char *argv[]) {
   if (argc != 2) {
     err(EXIT_FAILURE, "usage: ./lexer <filename>");
+    // errx(EXIT_FAILURE, "usage: %s <filename>", argv[0]);
   }
 
   char *file_content = read_file_to_string(argv[1]);
