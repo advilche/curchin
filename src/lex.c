@@ -1,3 +1,5 @@
+#include <ctype.h>
+
 #include "lexhelper.h"
 
 TokenArray tokenize(char *file_content) {
@@ -134,7 +136,7 @@ TokenArray tokenize(char *file_content) {
 
     if (is_minus(file_content[cursor])) {
       Token token =
-        newToken(TOKEN_PLUS, &file_content[cursor], (size_t)1);
+        newToken(TOKEN_MINUS, &file_content[cursor], (size_t)1);
       appendToken(tArray, token);
       i++;
     }
@@ -144,6 +146,13 @@ TokenArray tokenize(char *file_content) {
         newToken(TOKEN_PLUS, &file_content[cursor], (size_t)1);
       appendToken(tArray, token);
       i++;
+    }
+
+    // nothing above consumed this character, so it is not in the language
+    if (i == cursor) {
+      fprintf(stderr, "Unexpected character '%c' at offset %zu\n",
+              file_content[i], i);
+      exit(EXIT_FAILURE);
     }
   }
 

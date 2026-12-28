@@ -1,0 +1,54 @@
+#include "parserhelper.h"
+#include "test_framework.h"
+
+/* ASTNode is opaque with no accessors, so trees are checked via printAST. */
+static void check_printed(ASTNode node, const char *want) {
+  char got[1024] = {0};
+  FILE *tmp = tmpfile();
+  CHECK(tmp != NULL);
+  fflush(stdout);
+  CHECK(dup2(fileno(tmp), STDOUT_FILENO) >= 0);
+  printAST(node);
+  fflush(stdout);
+  rewind(tmp);
+  size_t n = fread(got, 1, sizeof got - 1, tmp);
+  got[n] = '\0';
+  if (strcmp(got, want) != 0)
+    fprintf(stderr, "    expected:\n%s    got:\n%s", want, got);
+  CHECK(strcmp(got, want) == 0);
+}
+
+static void check_source(const char *source, const char *want) {
+  Parser p = newParser(tokenize((char *)source));
+  check_printed(parse_program(p), want);
+}
+
+static void hand_built_tree(void) {
+  check_printed(newFunction("main", newReturnStmt(newIntLiteral(21))),
+                "Function: main\n  Return\n    Integer: 21\n");
+}
+
+static void integer_return(void) {
+  check_source("int main(void) { return 21; }",
+               "Function: main\n  Return\n    Integer: 21\n");
+}
+
+static void addition(void) {
+  check_source("int main(void) { return 21 + 2; }",
+               "Function: main\n  Return\n    Binary: plus\n"
+               "      Integer: 21\n      Integer: 2\n");
+}
+
+static void subtraction(void) {
+  check_source("int main(void) { return 21 - 2; }",
+               "Function: main\n  Return\n    Binary: minus\n"
+               "      Integer: 21\n      Integer: 2\n");
+}
+
+int main(void) {
+  RUN(hand_built_tree);
+  RUN(integer_return);
+  RUN(addition);
+  RUN(subtraction);
+  return test_summary();
+}

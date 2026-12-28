@@ -130,7 +130,13 @@ ASTNode parse_program(Parser p) {
   expect(p, TOKEN_LEFT_CURLY);
   printf("made it to token_left_curly\n");
   ASTNode statement = parse_statement(p);
+  expect(p, TOKEN_RIGHT_CURLY);
   printf("made it to token_right_curly\n");
+
+  if (getCurrent(p) != NULL) {
+    fprintf(stderr, "Unexpected token after function body\n");
+    exit(EXIT_FAILURE);
+  }
 
   return newFunction(getTokenName(function), statement);
 }
@@ -142,60 +148,33 @@ ASTNode parse_statement(Parser p) {
 
   ASTNode expression = parse_expression(p);
 
+  expect(p, TOKEN_SEMI_COLON);
   printf("made it to semicolon\n");
 
   return newReturnStmt(expression);
 }
 
+static ASTNode parse_int_literal(Parser p) {
+  Token token = expect(p, TOKEN_INTEGER);
+  long value = strtol(getTokenName(token), NULL, 10);
+
+  return newIntLiteral(value);
+}
+
+// expression = integer_literal, [ binary_operator, integer_literal ]
 ASTNode parse_expression(Parser p) {
-  if (getKind(getCurrent(p)) != TOKEN_INTEGER) {
-    exit(EXIT_FAILURE);
+  ASTNode left = parse_int_literal(p);
+
+  Token next = getCurrent(p);
+  if (next == NULL ||
+      (getKind(next) != TOKEN_PLUS && getKind(next) != TOKEN_MINUS)) {
+    return left;
   }
 
-  Token next = peek(p);
-  printf("current is an int\n");
+  advance(p);
+  ASTNode right = parse_int_literal(p);
 
-  switch (getKind(next)) {
-    case TOKEN_SEMI_COLON:
-      printf("semi colon\n");
-      Token current = expect(p, TOKEN_INTEGER);
-      printf("made it to token_integer\n");
-      
-      char *textCurrent = copyTokenName(current);
-      long valueCurrent = strtol(textCurrent, NULL, 10);
-      free(textCurrent);
-
-      return newIntLiteral(valueCurrent);
-      break;
-    case TOKEN_PLUS:
-      printf("next is pluh\n");
-
-      current = expect(p, TOKEN_INTEGER);
-      textCurrent = copyTokenName(current);
-      valueCurrent = strtol(textCurrent, NULL, 10);
-
-      Token nexter = getNext(next);                       // Token 2
-      char *textNexter = copyTokenName(nexter);           // char * "2"
-      long valueNexter = strtol(textNexter, NULL, 10);    // long 2
-      
-      ASTNode left = newIntLiteral(valueCurrent); 
-      ASTNode right = newIntLiteral(valueNexter);
-
-      free(textCurrent);
-      free(textNexter);
-
-      return newBinOp(TOKEN_PLUS, left, right);
-      break;
-    case TOKEN_MINUS:
-      printf("minus\n");
-      return newBinOp(TOKEN_MINUS, left, right);
-      break;
-    default:
-      printf("didn't recognize token kind\n");
-      break;
-  }
-
-  exit(EXIT_FAILURE);
+  return newBinOp(getKind(next), left, right);
 }
 
 /*** Manipulation procedures ***/

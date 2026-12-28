@@ -35,7 +35,7 @@ CORE_OBJS = $(filter-out $(BUILD_DIR)/parser.o,$(OBJS))
 # Test files
 # ============================================================================
 
-TEST_NAMES = test_lexer
+TEST_NAMES = test_lexer test_parser test_ast test_programs
 
 TEST_OBJS = $(addprefix $(BUILD_DIR)/,$(addsuffix .o,$(TEST_NAMES)))
 TEST_BINS = $(addprefix $(BUILD_DIR)/,$(TEST_NAMES))
@@ -68,11 +68,12 @@ $(TEST_BINS): $(BUILD_DIR)/%: $(BUILD_DIR)/%.o $(CORE_OBJS)
 	$(CC) $(LDFLAGS) -o $@ $^ $(LDLIBS)
 
 test: $(TEST_BINS)
-	@set -e; \
+	@status=0; \
 	for test in $(TEST_BINS); do \
 		echo "Running $$test"; \
-		./$$test; \
-	done
+		./$$test || status=1; \
+	done; \
+	exit $$status
 
 # ============================================================================
 # Dependencies

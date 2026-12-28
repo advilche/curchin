@@ -274,6 +274,9 @@ const char *tokenTypeToString(TokenType type) {
   case TOKEN_PLUS:
     return "plus";
 
+  case TOKEN_MINUS:
+    return "minus";
+
   default:
     return "UNKNOWN";
   }
