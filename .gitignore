@@ -1,13 +1,28 @@
-# environment vars
-.env
+# Build artifacts
+/build/
+/parser
+/lexer
 
-# test file
-main.c
-
-# build outputs
-parser
-*.d
+# Object and dependency files
 *.o
+*.d
 
-# OS files
+# Debugging artifacts
+*.dSYM/
+core
+core.*
+
+# Code coverage
+*.gcda
+*.gcno
+*.gcov
+*.profraw
+*.profdata
+/coverage/
+
+# Python
+__pycache__/
+*.pyc
+
+# macOS
 .DS_Store
