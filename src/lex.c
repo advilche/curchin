@@ -1,4 +1,4 @@
-#include "./lexhelper.h"
+#include "lexhelper.h"
 
 TokenArray tokenize(char *file_content) {
   size_t length = strlen(file_content);
