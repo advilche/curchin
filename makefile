@@ -1,13 +1,21 @@
-CC = gcc
+# ============================================================================
+# Compiler configuration
+# ============================================================================
 
-CPPFLAGS = -Iinclude
-CFLAGS = -Wall -Wextra -Werror=incompatible-pointer-types -g
-DEPFLAGS = -MMD -MP
+CC = gcc
 
 SRC_DIR = src
 INC_DIR = include
 BUILD_DIR = build
 TEST_DIR = tests/unit
+
+CPPFLAGS = -I$(INC_DIR)
+CFLAGS = -Wall -Wextra -Werror=incompatible-pointer-types -g
+DEPFLAGS = -MMD -MP
+
+# ============================================================================
+# Compiler files
+# ============================================================================
 
 TARGET = parser
 
@@ -20,7 +28,23 @@ HEADERS = $(INC_DIR)/parserhelper.h \
           $(INC_DIR)/lexhelper.h
 
 OBJS = $(SRCS:$(SRC_DIR)/%.c=$(BUILD_DIR)/%.o)
-DEPS = $(OBJS:.o=.d)
+
+CORE_OBJS = $(filter-out $(BUILD_DIR)/parser.o,$(OBJS))
+
+# ============================================================================
+# Test files
+# ============================================================================
+
+TEST_NAMES = test_lexer
+
+TEST_OBJS = $(addprefix $(BUILD_DIR)/,$(addsuffix .o,$(TEST_NAMES)))
+TEST_BINS = $(addprefix $(BUILD_DIR)/,$(TEST_NAMES))
+
+DEPS = $(OBJS:.o=.d) $(TEST_OBJS:.o=.d)
+
+# ============================================================================
+# Main build
+# ============================================================================
 
 all: $(TARGET)
 
@@ -33,13 +57,38 @@ $(BUILD_DIR)/%.o: $(SRC_DIR)/%.c | $(BUILD_DIR)
 $(BUILD_DIR):
 	mkdir -p $(BUILD_DIR)
 
+# ============================================================================
+# Unit tests
+# ============================================================================
+
+$(TEST_OBJS): $(BUILD_DIR)/%.o: $(TEST_DIR)/%.c | $(BUILD_DIR)
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(DEPFLAGS) -c $< -o $@
+
+$(TEST_BINS): $(BUILD_DIR)/%: $(BUILD_DIR)/%.o $(CORE_OBJS)
+	$(CC) $(LDFLAGS) -o $@ $^ $(LDLIBS)
+
+test: $(TEST_BINS)
+	@set -e; \
+	for test in $(TEST_BINS); do \
+		echo "Running $$test"; \
+		./$$test; \
+	done
+
+# ============================================================================
+# Dependencies
+# ============================================================================
+
 -include $(DEPS)
+
+# ============================================================================
+# Utilities
+# ============================================================================
 
 clean:
 	rm -rf $(BUILD_DIR)
 	rm -f $(TARGET)
 
 format:
-	clang-format -i $(SRCS) $(HEADERS)
+	clang-format -i $(SRCS) $(HEADERS) $(wildcard $(TEST_DIR)/*.c)
 
-.PHONY: all clean format
+.PHONY: all clean format test
