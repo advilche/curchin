@@ -11,7 +11,7 @@ void test_new_token(void) {
     assert(getKind(token) == TOKEN_RETURN);
     assert(strcmp(getTokenName(token), "return") == 0);
 
-    freeToken(token);
+    freeToken(&token);
 }
 
 int main(void) {
