@@ -30,6 +30,18 @@ make
 Code generation targets ARM64. An exit status holds only the low 8 bits of the
 return value.
 
+## Quality
+
+```bash
+make test        # 103 tests
+make benchmark   # phase timings and throughput
+make memcheck    # sanitizers and leaks (currently fails: known leaks)
+make coverage    # 82% line, 76% branch at the 3744dae baseline
+```
+
+Methods are in [docs/quality.md](docs/quality.md), measurements in
+[docs/baseline.md](docs/baseline.md).
+
 ## Contributing
 
 Pull requests are welcome. For major changes, please open an issue first

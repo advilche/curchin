@@ -51,6 +51,7 @@ DEPS = $(OBJS:.o=.d) $(TEST_OBJS:.o=.d)
 all: $(TARGET)
 
 $(TARGET): $(OBJS)
+	@mkdir -p $(@D)
 	$(CC) $(LDFLAGS) -o $@ $^ $(LDLIBS)
 
 $(BUILD_DIR)/%.o: $(SRC_DIR)/%.c | $(BUILD_DIR)
@@ -95,3 +96,21 @@ format:
 	clang-format -i $(SRCS) $(HEADERS) $(wildcard $(TEST_DIR)/*.c)
 
 .PHONY: all clean format test
+
+# ============================================================================
+# Quality targets (benchmark, memcheck, coverage). Kept last so that `all`
+# stays the default goal.
+# ============================================================================
+
+include mk/benchmark.mk
+include mk/memcheck.mk
+include mk/coverage.mk
+
+.PHONY: help
+help:
+	@echo "make            build ./parser"
+	@echo "make test       build and run the test suites"
+	@echo "make benchmark  time the compiler   (SMOKE=1 for a quick run)"
+	@echo "make memcheck   sanitizers and leak report"
+	@echo "make coverage   line, function and branch coverage"
+	@echo "Details: docs/quality.md"
