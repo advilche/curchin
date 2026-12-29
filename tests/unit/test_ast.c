@@ -52,11 +52,35 @@ static void chain_is_left_associative(void) {
                "        Integer: 5\n      Integer: 2\n");
 }
 
+static void star_binds_tighter_than_plus(void) {
+  check_source("int main(void) { return 1 + 2 * 3; }",
+               "Function: main\n  Return\n    Binary: plus\n"
+               "      Integer: 1\n      Binary: star\n"
+               "        Integer: 2\n        Integer: 3\n");
+}
+
+static void parens_override_precedence(void) {
+  check_source("int main(void) { return (1 + 2) * 3; }",
+               "Function: main\n  Return\n    Binary: star\n"
+               "      Binary: plus\n        Integer: 1\n"
+               "        Integer: 2\n      Integer: 3\n");
+}
+
+static void star_and_slash_group_left_to_right(void) {
+  check_source("int main(void) { return 8 / 4 * 2; }",
+               "Function: main\n  Return\n    Binary: star\n"
+               "      Binary: slash\n        Integer: 8\n"
+               "        Integer: 4\n      Integer: 2\n");
+}
+
 int main(void) {
   RUN(hand_built_tree);
   RUN(integer_return);
   RUN(addition);
   RUN(subtraction);
   RUN(chain_is_left_associative);
+  RUN(star_binds_tighter_than_plus);
+  RUN(parens_override_precedence);
+  RUN(star_and_slash_group_left_to_right);
   return test_summary();
 }

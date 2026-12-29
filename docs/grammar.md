@@ -43,7 +43,7 @@ integer_literal = digit, { digit } ;
 
 keyword = "int" | "void" | "return" ;
 
-operator = "+" | "-" ;
+operator = "+" | "-" | "*" | "/" ;
 
 punctuator = "(" | ")" | "{"
            | "}" | "[" | "]" | ";" ;
@@ -71,14 +71,20 @@ expression = integer_literal ;
 Binary expressions
 
 ```ebnf
-expression = integer_literal,
-             { binary_operator, integer_literal } ;
+expression = term, { ( "+" | "-" ), term } ;
 
-binary_operator = "+" | "-" ;
+term = factor, { ( "*" | "/" ), factor } ;
+
+factor = integer_literal
+       | "(", expression, ")" ;
 ```
 
-`+` and `-` can be chained. They have equal precedence and are left associative,
-so `10 - 5 - 2` means `(10 - 5) - 2`.
+`*` and `/` bind tighter than `+` and `-`, and parentheses override that. All
+four operators are left associative.
+
+Division is signed and truncates toward zero. It compiles to `sdiv` with no
+zero check, so on AArch64 `x / 0` evaluates to 0 without trapping. Standard C
+leaves this undefined; CUrchin defines it by the hardware behaviour.
 
 ## 4. Supported examples
 
@@ -161,8 +167,7 @@ In ParserHelper.C
 ## 7 Current limitations
 
 The current grammar does not yet specify:
-- precedence between different operator levels (there is only one so far)
-- parenthesized arithmetic expressions
+- remainder (`%`)
 - unary expressions
 - variable declarations
 - assignment expressions

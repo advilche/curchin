@@ -148,6 +148,18 @@ TokenArray tokenize(char *file_content) {
       i++;
     }
 
+    if (is_star(file_content[cursor])) {
+      Token token = newToken(TOKEN_STAR, &file_content[cursor], (size_t)1);
+      appendToken(tArray, token);
+      i++;
+    }
+
+    if (is_slash(file_content[cursor])) {
+      Token token = newToken(TOKEN_SLASH, &file_content[cursor], (size_t)1);
+      appendToken(tArray, token);
+      i++;
+    }
+
     // nothing above consumed this character, so it is not in the language
     if (i == cursor) {
       fprintf(stderr, "Unexpected character '%c' at offset %zu\n",

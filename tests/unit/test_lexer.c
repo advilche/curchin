@@ -101,6 +101,14 @@ static void minus_operator(void) {
   LEX("1-2", {TOKEN_INTEGER, "1"}, {TOKEN_MINUS, "-"}, {TOKEN_INTEGER, "2"});
 }
 
+static void star_operator(void) {
+  LEX("2*3", {TOKEN_INTEGER, "2"}, {TOKEN_STAR, "*"}, {TOKEN_INTEGER, "3"});
+}
+
+static void slash_operator(void) {
+  LEX("6/3", {TOKEN_INTEGER, "6"}, {TOKEN_SLASH, "/"}, {TOKEN_INTEGER, "3"});
+}
+
 static void minus_has_a_name(void) {
   CHECK(strcmp(tokenTypeToString(TOKEN_MINUS), "minus") == 0);
 }
@@ -126,7 +134,9 @@ int main(void) {
   RUN(plus_operator);
   RUN(minus_operator);
   RUN(minus_has_a_name);
-  check_terminates("unknown_char_star_terminates", "2 * 3");
+  RUN(star_operator);
+  RUN(slash_operator);
+  check_terminates("unknown_char_at_terminates", "2 @ 3");
   check_terminates("unknown_char_underscore_terminates", "a_b");
   return test_summary();
 }

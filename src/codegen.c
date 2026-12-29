@@ -50,6 +50,13 @@ static int emit_expression(ASTNode node, FILE *out) {
   case TOKEN_MINUS:
     instruction = "sub";
     break;
+  case TOKEN_STAR:
+    instruction = "mul";
+    break;
+  case TOKEN_SLASH:
+    /* No zero check: on AArch64 sdiv does not trap, and x / 0 gives 0. */
+    instruction = "sdiv";
+    break;
   default:
     fprintf(stderr, "codegen: unsupported binary operator\n");
     return -1;

@@ -74,6 +74,25 @@ EXIT_TEST(chained_subtract_is_left_associative, "10 - 5 - 2", 3)
 EXIT_TEST(chained_mixed, "10 - 2 + 3 - 4", 7)
 EXIT_TEST(chain_dips_below_zero, "2 - 5 + 10", 7)
 
+EXIT_TEST(multiply, "6 * 7", 42)
+EXIT_TEST(multiply_before_add, "2 + 3 * 4", 14)
+EXIT_TEST(parens_first, "(2 + 3) * 4", 20)
+EXIT_TEST(parens_on_the_right, "10 - (5 - 2)", 7)
+EXIT_TEST(both_sides_nested, "(1 + 2) * (3 + 4)", 21)
+EXIT_TEST(deeply_nested, "2 * (3 + 4 * (5 - 1)) - 1", 37)
+
+EXIT_TEST(divide, "42 / 6", 7)
+EXIT_TEST(divide_truncates, "7 / 2", 3)
+EXIT_TEST(negative_truncates_toward_zero, "(0 - 7) / 2", 253) /* -3 */
+EXIT_TEST(divide_is_left_associative, "100 / 10 / 5", 2)
+EXIT_TEST(divide_before_add, "1 + 8 / 4", 3)
+EXIT_TEST(divide_by_zero_is_zero, "42 / 0", 0)
+EXIT_TEST(divide_by_zero_keeps_going, "42 / (3 - 3) + 5", 5)
+EXIT_TEST(zero_by_zero, "0 / 0", 0)
+/* INT_MIN / -1 overflows; sdiv wraps to INT_MIN, so compare its top byte */
+EXIT_TEST(int_min_by_minus_one,
+          "(0 - 2147483647 - 1) / (0 - 1) / 16777216 + 200", 72)
+
 static void long_chain(void) {
   char expression[200] = "0";
   for (int i = 0; i < 40; i++)
@@ -81,8 +100,7 @@ static void long_chain(void) {
   check_exit(expression, 40);
 }
 
-/* The parser cannot build a right-nested tree until it has parentheses, so
- * this one is built by hand: 10 - (5 - 2). */
+/* Code generation from a hand-built tree: 10 - (5 - 2). */
 static void right_nested_tree_runs(void) {
   ASTNode inner =
       newBinOp(TOKEN_MINUS, newIntLiteral(5), newIntLiteral(2));
@@ -194,6 +212,21 @@ int main(void) {
   RUN(chained_mixed);
   RUN(chain_dips_below_zero);
   RUN(long_chain);
+  RUN(divide);
+  RUN(divide_truncates);
+  RUN(negative_truncates_toward_zero);
+  RUN(divide_is_left_associative);
+  RUN(divide_before_add);
+  RUN(divide_by_zero_is_zero);
+  RUN(divide_by_zero_keeps_going);
+  RUN(zero_by_zero);
+  RUN(int_min_by_minus_one);
+  RUN(multiply);
+  RUN(multiply_before_add);
+  RUN(parens_first);
+  RUN(parens_on_the_right);
+  RUN(both_sides_nested);
+  RUN(deeply_nested);
   RUN(right_nested_tree_runs);
   RUN(quiet_by_default);
   RUN(debug_flag_prints);

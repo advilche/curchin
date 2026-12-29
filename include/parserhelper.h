@@ -59,7 +59,9 @@ ASTNode getRight(ASTNode node);
 
 program         = "int" identifier "(" "void" ")" "{" statement "}" EOF
 statement       = "return" expression ";"
-expression      = integer_literal { ( "+" | "-" ) integer_literal }
+expression      = term { ( "+" | "-" ) term }
+term            = factor { ( "*" | "/" ) factor }
+factor          = integer_literal | "(" expression ")"
 integer_literal = [0-9]+
 
 **/

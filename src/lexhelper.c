@@ -223,6 +223,8 @@ bool is_left_bracket(uint32_t val) { return (val) == '['; }
 bool is_digit_u32(uint32_t val) { return (val >= '0' && val <= '9'); }
 bool is_plus(uint32_t val) {return (val) == '+';}
 bool is_minus(uint32_t val) {return (val) == '-';}
+bool is_star(uint32_t val) { return val == '*'; }
+bool is_slash(uint32_t val) { return val == '/'; }
 
 const char *tokenTypeToString(TokenType type) {
   switch (type) {
@@ -276,6 +278,12 @@ const char *tokenTypeToString(TokenType type) {
 
   case TOKEN_MINUS:
     return "minus";
+
+  case TOKEN_STAR:
+    return "star";
+
+  case TOKEN_SLASH:
+    return "slash";
 
   default:
     return "UNKNOWN";

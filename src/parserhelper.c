@@ -213,20 +213,48 @@ static ASTNode parse_int_literal(Parser p) {
   return newIntLiteral(value);
 }
 
-static bool is_additive_operator(Token token) {
-  return token != NULL &&
-         (getKind(token) == TOKEN_PLUS || getKind(token) == TOKEN_MINUS);
+static bool current_is(Parser p, TokenType type) {
+  Token current = getCurrent(p);
+  return current != NULL && getKind(current) == type;
 }
 
-// expression = integer_literal, { binary_operator, integer_literal }
-ASTNode parse_expression(Parser p) {
-  ASTNode expression = parse_int_literal(p);
+// factor = integer_literal | "(", expression, ")"
+static ASTNode parse_factor(Parser p) {
+  if (!current_is(p, TOKEN_LEFT_PAREN)) {
+    return parse_int_literal(p);
+  }
 
-  // wrapping the tree built so far makes + and - left associative
-  while (is_additive_operator(getCurrent(p))) {
+  advance(p);
+  ASTNode inner = parse_expression(p);
+  expect(p, TOKEN_RIGHT_PAREN);
+
+  // the tree shape records the grouping, so no node is needed for the parens
+  return inner;
+}
+
+// term = factor, { ( "*" | "/" ), factor }
+static ASTNode parse_term(Parser p) {
+  ASTNode term = parse_factor(p);
+
+  while (current_is(p, TOKEN_STAR) || current_is(p, TOKEN_SLASH)) {
     TokenType op = getKind(getCurrent(p));
     advance(p);
-    expression = newBinOp(op, expression, parse_int_literal(p));
+    term = newBinOp(op, term, parse_factor(p));
+  }
+
+  return term;
+}
+
+// expression = term, { ( "+" | "-" ), term }
+// Parsing * and / one level below + and - gives them higher precedence.
+ASTNode parse_expression(Parser p) {
+  ASTNode expression = parse_term(p);
+
+  // wrapping the tree built so far makes + and - left associative
+  while (current_is(p, TOKEN_PLUS) || current_is(p, TOKEN_MINUS)) {
+    TokenType op = getKind(getCurrent(p));
+    advance(p);
+    expression = newBinOp(op, expression, parse_term(p));
   }
 
   return expression;
