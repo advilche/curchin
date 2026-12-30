@@ -113,12 +113,9 @@ static void minus_has_a_name(void) {
   CHECK(strcmp(tokenTypeToString(TOKEN_MINUS), "minus") == 0);
 }
 
-/* Any response is fine here except hanging or crashing. */
-static void lex_one(const char *source) { tokenize((char *)source); }
-
-static void check_terminates(const char *name, const char *source) {
-  int status = run_isolated(lex_one, source);
-  report(name, WIFEXITED(status), status);
+static void unknown_characters_are_rejected(void) {
+  CHECK(tokenize("2 @ 3") == NULL);
+  CHECK(tokenize("a_b") == NULL);
 }
 
 int main(void) {
@@ -136,7 +133,6 @@ int main(void) {
   RUN(minus_has_a_name);
   RUN(star_operator);
   RUN(slash_operator);
-  check_terminates("unknown_char_at_terminates", "2 @ 3");
-  check_terminates("unknown_char_underscore_terminates", "a_b");
+  RUN(unknown_characters_are_rejected);
   return test_summary();
 }

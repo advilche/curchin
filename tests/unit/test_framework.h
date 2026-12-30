@@ -17,6 +17,10 @@
 static int tests_run = 0;
 static int tests_failed = 0;
 
+/* Exit status of a child whose input was turned down by a NULL return. It is
+ * distinct so that a stray exit(1) in the compiler does not count. */
+#define REJECTED 42
+
 #define CHECK(cond)                                                            \
   do {                                                                         \
     if (!(cond)) {                                                             \

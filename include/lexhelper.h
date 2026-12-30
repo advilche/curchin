@@ -63,6 +63,7 @@ Token getFront(TokenArray tokens);
 Token getBack(TokenArray tokens);
 Token getNext(Token token);
 TokenType getKind(Token token);
+/* Returns NULL, after printing a message, if the source has a bad character. */
 TokenArray tokenize(char *file_content);
 
 /*** Manipulation procedures ***/

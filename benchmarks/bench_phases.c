@@ -2,8 +2,7 @@
  * Times one lex -> parse -> codegen pass over a file and prints one line:
  *   lex_ns parse_ns codegen_ns tokens asm_bytes
  *
- * One pass per process, because the compiler does not free its tokens or AST
- * yet: repeating inside one process would let leaks pile up and skew samples.
+ * One pass per process, matching how the compiler is used. Cleanup is not timed.
  */
 #include <time.h>
 

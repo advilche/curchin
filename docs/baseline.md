@@ -50,6 +50,9 @@ held when a rejected program exits, which the figures above miss:
 
 18 of its 19 runs leak. The exception allocates nothing.
 
+**After the fixes:** 0 of 19 runs leak. Accepted programs were fixed first (6 of 19
+still leaking), then rejected ones, by returning errors to `main` for cleanup.
+
 ## Coverage
 
 | File | Functions | Lines | Branches |
@@ -73,4 +76,4 @@ Most useful gaps to test:
 - **Stack overflow on long expressions.** With an 8 MB stack, a flat chain of
   150,000 operators compiles and 175,000 crashes with a segmentation fault. The
   likely cause is recursion over the left-deep tree in codegen (not confirmed).
-- Tokens, parser and AST are never freed.
+- Tokens, parser and AST are never freed. *Fixed: see Memory above.*

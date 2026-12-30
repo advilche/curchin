@@ -35,7 +35,8 @@ return value.
 ```bash
 make test        # 103 tests
 make benchmark   # phase timings and throughput
-make memcheck    # sanitizers and leaks (currently fails: known leaks)
+make memcheck    # sanitizers and leaks
+make leakcheck   # every byte the compiler never frees
 make coverage    # 82% line, 76% branch at the 3744dae baseline
 ```
 

@@ -37,9 +37,8 @@ Workloads are generated from a fixed seed (`benchmarks/workloads.py`).
 | `assemble`, `link` | `cc -c` and `cc` on the generated files, as processes |
 | `end_to_end` | `parser file.c -o exe`, including process startup |
 
-- Not timed: corpus generation, reading the source file, cleanup (the compiler
-  does none), debug printing.
-- One compile per process, because leaks would otherwise accumulate. In-process
+- Not timed: corpus generation, reading the source file, cleanup, debug printing.
+- One compile per process, matching how the compiler is used. In-process
   phases therefore include first-use costs of a fresh heap.
 - Clock: `CLOCK_MONOTONIC_RAW` in process, Python `perf_counter_ns` outside.
 - p95 is nearest rank. Token counts exclude EOF (the lexer emits none).
@@ -49,7 +48,7 @@ Workloads are generated from a fixed seed (`benchmarks/workloads.py`).
 
 ## make memcheck
 
-It fails while any leak or memory error exists, so **it fails today**.
+It fails if there is any leak or memory error.
 
 1. Self-test with deliberate defects (`scripts/fixtures/`).
 2. All test suites under ASan and UBSan, leak detection off.
@@ -60,8 +59,8 @@ Limits:
 
 - LeakSanitizer does not run in children that end with `_exit`, which includes
   every test case. Leaks are measured only on direct compiler runs.
-- Rejected inputs report 0 leaks because the compiler calls `exit()` while its
-  data is still referenced. That memory is "still reachable", not freed.
+- LeakSanitizer does not report memory that is still referenced when the compiler
+  calls `exit()`. `make leakcheck` does.
 - Leaks in the test programs themselves are not measured.
 - Apple clang has no LeakSanitizer, so on macOS the leak figures come from the
   `leakcheck` tracker below. Earlier versions used Apple's `leaks`, which
@@ -69,7 +68,7 @@ Limits:
 
 ## make leakcheck
 
-The leak test. It behaves the same on macOS and Linux and **fails today**.
+The leak test. It behaves the same on macOS and Linux, and fails if any run leaks.
 
 It rebuilds the compiler with `tests/leaks/alloc_tracker.h`, which replaces
 `malloc`, `calloc`, `realloc`, `strdup` and `free` with counting versions. When

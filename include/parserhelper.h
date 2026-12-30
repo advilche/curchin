@@ -29,9 +29,13 @@ size_t getIndex(Parser p);
 Token getCurrent(Parser p);
 Token peek(Parser p);
 Token advance(Parser p);
+/* Consumes and returns the current token if it has the given type. Otherwise
+ * prints a message and returns NULL without consuming anything. */
 Token expect(Parser p, TokenType type);
 
 /*** Parsing functions ***/
+/* Each returns NULL on a syntax error, after printing a message and freeing
+ * whatever part of the tree it had built. */
 
 ASTNode parse_program(Parser p);
 ASTNode parse_statement(Parser p);

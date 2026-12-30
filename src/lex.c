@@ -6,6 +6,10 @@ TokenArray tokenize(char *file_content) {
   size_t length = strlen(file_content);
 
   TokenArray tArray = newTokenArray();
+  if (tArray == NULL) {
+    fprintf(stderr, "Failed to allocate token array\n");
+    return NULL;
+  }
 
   uint32_t cursor;
   for (size_t i = 0; i < length;) {
@@ -164,7 +168,8 @@ TokenArray tokenize(char *file_content) {
     if (i == cursor) {
       fprintf(stderr, "Unexpected character '%c' at offset %zu\n",
               file_content[i], i);
-      exit(EXIT_FAILURE);
+      freeTokenArray(&tArray);
+      return NULL;
     }
   }
 

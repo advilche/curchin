@@ -9,7 +9,8 @@ static void compile(const char *path) {
   char *source = read_file_to_string(path);
   CHECK(source != NULL);
   Parser p = newParser(tokenize(source));
-  parse_program(p);
+  ASTNode ast = parse_program(p);
+  _exit(ast == NULL ? REJECTED : 0);
 }
 
 static void run_directory(const char *dir, int should_pass) {
@@ -26,7 +27,8 @@ static void run_directory(const char *dir, int should_pass) {
       char path[512];
       snprintf(path, sizeof path, "%s/%s", dir, file);
       int status = run_isolated(compile, path);
-      int passed = WIFEXITED(status) && (WEXITSTATUS(status) == 0) == should_pass;
+      int want = should_pass ? 0 : REJECTED;
+      int passed = WIFEXITED(status) && WEXITSTATUS(status) == want;
       report(path, passed, status);
     }
     free(entries[i]);

@@ -3,7 +3,8 @@
 
 static void parse(const char *source) {
   Parser p = newParser(tokenize((char *)source));
-  parse_program(p);
+  ASTNode ast = parse_program(p);
+  _exit(ast == NULL ? REJECTED : 0);
 }
 
 static void accepts(const char *name, const char *source) {
@@ -17,10 +18,10 @@ static void parse_quietly(const char *source) {
   parse(source);
 }
 
-/* A rejection is a clean non-zero exit, not a crash or a hang. */
+/* A rejection is a NULL return, not an exit, a crash or a hang. */
 static void rejects(const char *name, const char *source) {
   int status = run_isolated(parse_quietly, source);
-  report(name, WIFEXITED(status) && WEXITSTATUS(status) != 0, status);
+  report(name, WIFEXITED(status) && WEXITSTATUS(status) == REJECTED, status);
 }
 
 static void advance_and_peek(void) {
@@ -39,9 +40,17 @@ static void expect_returns_consumed_token(void) {
   CHECK(getCurrent(p) == getBack(tokens));
 }
 
+static void expect_mismatch_consumes_nothing(void) {
+  TokenArray tokens = tokenize("int main");
+  Parser p = newParser(tokens);
+  CHECK(expect(p, TOKEN_VOID) == NULL);
+  CHECK(getCurrent(p) == getFront(tokens) && getIndex(p) == 0);
+}
+
 int main(void) {
   RUN(advance_and_peek);
   RUN(expect_returns_consumed_token);
+  RUN(expect_mismatch_consumes_nothing);
 
   accepts("return_integer", "int main(void) { return 21; }");
   accepts("return_addition", "int main(void) { return 21 + 2; }");

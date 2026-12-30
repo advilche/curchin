@@ -201,26 +201,47 @@ Token getCurrent(Parser p) {
 
 /*** Parsing functions ***/
 
+/* Like expect, for tokens whose text is not needed. */
+static bool accept(Parser p, TokenType type, const char *message) {
+  if (expect(p, type) == NULL) {
+    return false;
+  }
+  trace(p, message);
+  return true;
+}
+
 ASTNode parse_program(Parser p) {
-  expect(p, TOKEN_INT);
-  trace(p, "made it to token_int");
+  if (!accept(p, TOKEN_INT, "made it to token_int")) {
+    return NULL;
+  }
+
   Token function = expect(p, TOKEN_IDENTIFIER);
+  if (function == NULL) {
+    return NULL;
+  }
   trace(p, "made it to token_identifier");
-  expect(p, TOKEN_LEFT_PAREN);
-  trace(p, "made it to token_left_paren");
-  expect(p, TOKEN_VOID);
-  trace(p, "made it to token_void");
-  expect(p, TOKEN_RIGHT_PAREN);
-  trace(p, "made it to token_right_paren");
-  expect(p, TOKEN_LEFT_CURLY);
-  trace(p, "made it to token_left_curly");
+
+  if (!accept(p, TOKEN_LEFT_PAREN, "made it to token_left_paren") ||
+      !accept(p, TOKEN_VOID, "made it to token_void") ||
+      !accept(p, TOKEN_RIGHT_PAREN, "made it to token_right_paren") ||
+      !accept(p, TOKEN_LEFT_CURLY, "made it to token_left_curly")) {
+    return NULL;
+  }
+
   ASTNode statement = parse_statement(p);
-  expect(p, TOKEN_RIGHT_CURLY);
-  trace(p, "made it to token_right_curly");
+  if (statement == NULL) {
+    return NULL;
+  }
+
+  if (!accept(p, TOKEN_RIGHT_CURLY, "made it to token_right_curly")) {
+    freeAST(statement);
+    return NULL;
+  }
 
   if (getCurrent(p) != NULL) {
     fprintf(stderr, "Unexpected token after function body\n");
-    exit(EXIT_FAILURE);
+    freeAST(statement);
+    return NULL;
   }
 
   return newFunction(getTokenName(function), statement);
@@ -228,19 +249,29 @@ ASTNode parse_program(Parser p) {
 
 ASTNode parse_statement(Parser p) {
   trace(p, "made it inside statement");
-  expect(p, TOKEN_RETURN);
-  trace(p, "made it to token_return");
+  if (!accept(p, TOKEN_RETURN, "made it to token_return")) {
+    return NULL;
+  }
 
   ASTNode expression = parse_expression(p);
+  if (expression == NULL) {
+    return NULL;
+  }
 
-  expect(p, TOKEN_SEMI_COLON);
-  trace(p, "made it to semicolon");
+  if (!accept(p, TOKEN_SEMI_COLON, "made it to semicolon")) {
+    freeAST(expression);
+    return NULL;
+  }
 
   return newReturnStmt(expression);
 }
 
 static ASTNode parse_int_literal(Parser p) {
   Token token = expect(p, TOKEN_INTEGER);
+  if (token == NULL) {
+    return NULL;
+  }
+
   long value = strtol(getTokenName(token), NULL, 10);
 
   return newIntLiteral(value);
@@ -259,20 +290,37 @@ static ASTNode parse_factor(Parser p) {
 
   advance(p);
   ASTNode inner = parse_expression(p);
-  expect(p, TOKEN_RIGHT_PAREN);
+  if (inner == NULL) {
+    return NULL;
+  }
+
+  if (expect(p, TOKEN_RIGHT_PAREN) == NULL) {
+    freeAST(inner);
+    return NULL;
+  }
 
   // the tree shape records the grouping, so no node is needed for the parens
   return inner;
+}
+
+// Joins two operands. If the right one failed to parse, drops the left one too.
+static ASTNode join(TokenType op, ASTNode left, ASTNode right) {
+  if (right == NULL) {
+    freeAST(left);
+    return NULL;
+  }
+  return newBinOp(op, left, right);
 }
 
 // term = factor, { ( "*" | "/" ), factor }
 static ASTNode parse_term(Parser p) {
   ASTNode term = parse_factor(p);
 
-  while (current_is(p, TOKEN_STAR) || current_is(p, TOKEN_SLASH)) {
+  while (term != NULL &&
+         (current_is(p, TOKEN_STAR) || current_is(p, TOKEN_SLASH))) {
     TokenType op = getKind(getCurrent(p));
     advance(p);
-    term = newBinOp(op, term, parse_factor(p));
+    term = join(op, term, parse_factor(p));
   }
 
   return term;
@@ -284,10 +332,11 @@ ASTNode parse_expression(Parser p) {
   ASTNode expression = parse_term(p);
 
   // wrapping the tree built so far makes + and - left associative
-  while (current_is(p, TOKEN_PLUS) || current_is(p, TOKEN_MINUS)) {
+  while (expression != NULL &&
+         (current_is(p, TOKEN_PLUS) || current_is(p, TOKEN_MINUS))) {
     TokenType op = getKind(getCurrent(p));
     advance(p);
-    expression = newBinOp(op, expression, parse_term(p));
+    expression = join(op, expression, parse_term(p));
   }
 
   return expression;
@@ -320,7 +369,7 @@ Token expect(Parser p, TokenType type) {
 
   if (current == NULL || getKind(current) != type) {
     fprintf(stderr, "Unexpected token: expected %s\n", tokenTypeToString(type));
-    exit(EXIT_FAILURE);
+    return NULL;
   }
 
   advance(p);
