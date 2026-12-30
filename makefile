@@ -98,12 +98,13 @@ format:
 .PHONY: all clean format test
 
 # ============================================================================
-# Quality targets (benchmark, memcheck, coverage). Kept last so that `all`
+# Quality targets (benchmark, memcheck, leakcheck, coverage). Kept last so that `all`
 # stays the default goal.
 # ============================================================================
 
 include mk/benchmark.mk
 include mk/memcheck.mk
+include mk/leakcheck.mk
 include mk/coverage.mk
 
 .PHONY: help
@@ -112,5 +113,6 @@ help:
 	@echo "make test       build and run the test suites"
 	@echo "make benchmark  time the compiler   (SMOKE=1 for a quick run)"
 	@echo "make memcheck   sanitizers and leak report"
+	@echo "make leakcheck  every byte the compiler never frees"
 	@echo "make coverage   line, function and branch coverage"
 	@echo "Details: docs/quality.md"

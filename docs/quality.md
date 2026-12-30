@@ -4,6 +4,7 @@
 |---|---|---|
 | `make benchmark` | Times each compiler phase and the full build | `build/reports/benchmark/` |
 | `make memcheck` | ASan, UBSan and leak report | `build/reports/memcheck/` |
+| `make leakcheck` | Every byte the compiler never frees | `build/reports/leakcheck/` |
 | `make coverage` | Line, function and branch coverage | `build/reports/coverage/` |
 
 Each target rebuilds into its own directory under `build/`, so no objects are
@@ -62,8 +63,26 @@ Limits:
 - Rejected inputs report 0 leaks because the compiler calls `exit()` while its
   data is still referenced. That memory is "still reachable", not freed.
 - Leaks in the test programs themselves are not measured.
-- macOS has no LeakSanitizer in Apple clang. The script falls back to `leaks`,
-  whose byte counts are not comparable with Linux. This path has not been run.
+- Apple clang has no LeakSanitizer, so on macOS the leak figures come from the
+  `leakcheck` tracker below. Earlier versions used Apple's `leaks`, which
+  reported 0 for a compiler that does leak. Ignore those results.
+
+## make leakcheck
+
+The leak test. It behaves the same on macOS and Linux and **fails today**.
+
+It rebuilds the compiler with `tests/leaks/alloc_tracker.h`, which replaces
+`malloc`, `calloc`, `realloc`, `strdup` and `free` with counting versions. When
+the compiler exits, every block not yet freed is listed with the line that
+allocated it.
+
+- Memory still held when an error path calls `exit()` counts as leaked. Other
+  tools call that "still reachable" and may not report it.
+- Before measuring, it must count `tests/leaks/known_leaks.c` exactly.
+- Allocated minus freed must equal the listed blocks, or the run is "not measured".
+- It fails if `src/` calls an allocating function the tracker does not wrap.
+- Memory allocated inside library calls such as `fopen` is not seen.
+- The test programs' own allocations are not measured.
 
 ## make coverage
 

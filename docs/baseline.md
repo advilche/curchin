@@ -37,6 +37,19 @@ On the medium and large workloads:
 Total: **1,413 bytes in 53 allocations**, matched by Valgrind. ASan and UBSan
 found no memory errors in the tests or compiler runs.
 
+`make leakcheck` (added 2026-12-29, same compiler source) also counts memory still
+held when a rejected program exits, which the figures above miss:
+
+| Input | Never freed |
+|---|---|
+| `scripts/representative.c` | 1,413 bytes, 53 blocks |
+| 1,000-number chain | 164,493 bytes, 6,019 blocks |
+| 10,000-number chain | 1,640,493 bytes, 60,019 blocks |
+| Rejected: missing brace | 609 bytes, 23 blocks |
+| Rejected: unclosed paren | 842 bytes, 32 blocks |
+
+18 of its 19 runs leak. The exception allocates nothing.
+
 ## Coverage
 
 | File | Functions | Lines | Branches |
