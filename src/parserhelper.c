@@ -97,6 +97,36 @@ ASTNode newBinOp(TokenType operator, ASTNode left, ASTNode right) {
     return node;
 }
 
+/* Frees a tree. A long chain such as 1 + 1 + 1 ... nests on the left, so the
+ * left side is walked with a loop and only right sides use recursion. */
+void freeAST(ASTNode node) {
+  while (node != NULL) {
+    ASTNode next = NULL;
+
+    switch (node->kind) {
+    case NODE_FUNCTION:
+      /* the name belongs to the token it came from */
+      next = node->data.function.body;
+      break;
+
+    case NODE_RETURN_STMT:
+      next = node->data.return_stmt.expression;
+      break;
+
+    case NODE_BINARY_OP:
+      freeAST(node->data.binary_op.right);
+      next = node->data.binary_op.left;
+      break;
+
+    default:
+      break;
+    }
+
+    free(node);
+    node = next;
+  }
+}
+
 /*** ASTNode Access functions ***/
 
 NodeKind getNodeKind(ASTNode node) {
@@ -148,6 +178,9 @@ Parser newParser(TokenArray tokens) {
 
   return p;
 }
+
+/* The tokens belong to the token array, so they are not freed here. */
+void freeParser(Parser p) { free(p); }
 
 void setParserDebug(Parser p, bool debug) { p->debug = debug; }
 

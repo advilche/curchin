@@ -43,6 +43,7 @@ ASTNode newIntLiteral(long value);
 ASTNode newReturnStmt(ASTNode expression);
 ASTNode newFunction(const char *name, ASTNode body);
 ASTNode newBinOp(TokenType op, ASTNode left, ASTNode right);
+void freeAST(ASTNode node);
 
 /*** ASTNode Access functions ***/
 /* Each getter requires a node of the matching kind. */

@@ -104,6 +104,10 @@ int main(int argc, const char *argv[]) {
     build_executable(ast, output);
   }
 
+  /* the tree borrows its function name from a token, so tokens go after it */
+  freeAST(ast);
+  freeParser(p);
+  freeTokenArray(&tokens);
   free(file_content);
 
   return 0;
